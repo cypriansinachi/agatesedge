@@ -1,0 +1,11 @@
+stateDiagram-v2
+  direction LR
+  [*] --> REQUESTED : vendor requests, PAYOUT_DEBIT reserves funds
+  REQUESTED --> PROCESSING : admin approves and claims it
+  REQUESTED --> REJECTED : admin rejects, PAYOUT_REVERSAL returns funds
+  PROCESSING --> REQUESTED : transfer could not be initiated, claim released
+  PROCESSING --> PAID : manual payment recorded or transfer successful
+  PROCESSING --> FAILED : transfer failed, PAYOUT_REVERSAL returns funds
+  PAID --> [*]
+  REJECTED --> [*]
+  FAILED --> [*]

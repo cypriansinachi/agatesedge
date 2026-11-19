@@ -1,0 +1,33 @@
+sequenceDiagram
+  autonumber
+  actor V as Vendor
+  participant F as ActionForm (Client Component)
+  participant A as shipOrderAction (Server Action)
+  participant Z as rbac.ts and Zod
+  participant S as order.service shipVendorOrder
+  participant D as order-state.ts
+  participant DB as PostgreSQL
+  participant M as SMTP
+
+  V->>F: Enter carrier and tracking number, submit
+  F->>A: POST FormData (Server Action request)
+  A->>Z: requireVendor()
+  Z->>DB: Load session, user and vendor profile
+  alt Not signed in, not a vendor, or store not APPROVED
+    Z-->>F: redirect to /sign-in, /forbidden or /sell
+  end
+  A->>Z: parseInput(shipSchema, form)
+  alt Invalid input
+    Z-->>F: ok false with fieldErrors
+  end
+  A->>S: shipVendorOrder(actor, input)
+  S->>DB: BEGIN
+  S->>DB: Load vendor order and check vendorId equals actor vendor
+  S->>D: assertTransition(PROCESSING, SHIPPED)
+  S->>DB: UPDATE vendor_order SET SHIPPED WHERE id AND status = current
+  S->>DB: INSERT order_event, INSERT notification
+  S->>DB: COMMIT
+  S--)M: Send "order shipped" email (fire and forget)
+  A->>A: refresh()
+  A-->>F: ok true with message
+  F-->>V: Toast confirmation and refreshed page

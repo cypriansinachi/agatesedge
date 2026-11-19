@@ -1,0 +1,37 @@
+erDiagram
+  User ||--o{ Session : "has"
+  User ||--o{ Account : "authenticates with"
+  User ||--o| VendorProfile : "owns"
+  User ||--o{ Address : "saves"
+  User ||--o| Cart : "has"
+  User ||--o{ WishlistItem : "saves"
+  User ||--o{ Order : "places"
+  User ||--o{ Review : "writes"
+  User ||--o{ Notification : "receives"
+  User |o--o{ AuditLog : "performs"
+  Cart ||--o{ CartItem : "contains"
+  Product ||--o{ CartItem : "added as"
+  Product ||--o{ WishlistItem : "saved as"
+  VendorProfile ||--o{ Product : "lists"
+  Category |o--o{ Category : "parent of"
+  Category ||--o{ Product : "classifies"
+  Brand |o--o{ Product : "brands"
+  Product ||--o{ ProductImage : "has"
+  Product ||--o{ Review : "receives"
+  Order ||--|{ VendorOrder : "split into"
+  VendorProfile ||--o{ VendorOrder : "fulfils"
+  VendorOrder ||--|{ OrderItem : "contains"
+  Product |o--o{ OrderItem : "snapshotted in"
+  OrderItem ||--o| Review : "reviewed by"
+  VendorOrder ||--o{ OrderEvent : "has timeline"
+  Order ||--o{ Payment : "paid through"
+  VendorProfile ||--o{ LedgerEntry : "wallet of"
+  VendorOrder |o--o{ LedgerEntry : "generates"
+  VendorProfile ||--o{ Payout : "requests"
+  Payout |o--o{ LedgerEntry : "reserved by"
+  Verification {
+    String id PK
+  }
+  PlatformSetting {
+    String id PK
+  }

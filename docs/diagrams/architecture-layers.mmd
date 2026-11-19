@@ -1,0 +1,64 @@
+flowchart TB
+  subgraph Client["Client tier (web browser)"]
+    HTML["Server-rendered HTML and RSC payload"]
+    CC["Client Components<br/>forms, cart controls, filters, charts"]
+  end
+
+  subgraph App["Next.js 16 application (Node.js runtime)"]
+    Proxy["proxy.ts<br/>optimistic session-cookie check"]
+    subgraph L1["1. Presentation layer"]
+      Pages["RSC pages and layouts<br/>storefront, /account, /vendor, /admin"]
+      Cached["Cached read models<br/>'use cache' + cacheTag"]
+    end
+    subgraph L2["2. Controller layer"]
+      Actions["Server Actions<br/>auth, shop, vendor, admin"]
+      Routes["Route Handlers<br/>/api/auth, /api/payments/flutterwave/callback,<br/>/api/webhooks/flutterwave"]
+      RBAC["rbac.ts + Zod validators"]
+    end
+    subgraph L3["3. Service layer"]
+      S1["catalog, cart, wishlist, address"]
+      S2["order, payment, ledger, payout"]
+      S3["vendor, product, review"]
+      S4["admin, analytics, settings"]
+      S5["notification, audit"]
+    end
+    subgraph L4["4. Domain layer (pure functions)"]
+      D1["pricing.ts"]
+      D2["order-state.ts"]
+      D3["ledger.ts"]
+      D4["specs.ts"]
+    end
+    subgraph L5["5. Data access and adapters"]
+      Prisma["Prisma Client 7<br/>adapter-pg"]
+      Auth["Better Auth<br/>+ admin plugin"]
+      Gw["PaymentGateway<br/>Flutterwave or Simulated"]
+      Mail["email.ts<br/>Nodemailer"]
+      Store["storage.ts<br/>local, Vercel Blob or Cloudinary"]
+    end
+  end
+
+  PG[("PostgreSQL 16")]
+  FLW["Flutterwave API v3"]
+  SMTP["SMTP server<br/>Mailpit in development"]
+  OBJ["Object storage<br/>Vercel Blob, Cloudinary or public/uploads"]
+
+  CC -->|"form submit (POST)"| Actions
+  HTML -->|"GET"| Proxy
+  Proxy --> Pages
+  Pages --> Cached
+  Actions --> RBAC
+  Routes --> RBAC
+  RBAC --> Auth
+  L1 -->|"read queries"| L3
+  L2 -->|"one use case per call"| L3
+  L3 -->|"pure business rules"| L4
+  L3 --> Prisma
+  L3 --> Gw
+  L3 --> Mail
+  Actions --> Store
+  Auth --> Prisma
+  Prisma --> PG
+  Gw --> FLW
+  Mail --> SMTP
+  Store --> OBJ
+  FLW -->|"webhook + redirect"| Routes

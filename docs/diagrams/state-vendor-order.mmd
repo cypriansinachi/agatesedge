@@ -1,0 +1,14 @@
+stateDiagram-v2
+  direction LR
+  [*] --> AWAITING_PAYMENT : order placed
+  AWAITING_PAYMENT --> PROCESSING : payment confirmed and stock reserved
+  AWAITING_PAYMENT --> CANCELLED : unpaid order cancelled, or out of stock at confirmation
+  PROCESSING --> SHIPPED : vendor ships with carrier and tracking number
+  PROCESSING --> CANCELLED : vendor or admin cancels (restock, REVERSAL, refund flagged)
+  SHIPPED --> DELIVERED : customer confirms, or vendor or admin marks delivered
+  DELIVERED --> [*]
+  CANCELLED --> [*]
+  note right of DELIVERED
+    Starts the earnings hold:
+    availableAt = deliveredAt + holdDays
+  end note

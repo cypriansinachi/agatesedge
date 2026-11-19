@@ -1,0 +1,25 @@
+---
+config:
+  flowchart:
+    wrappingWidth: 300
+---
+flowchart TD
+  FromPart1(("From Part 1")) --> Proc["Shipment PROCESSING"]
+  Proc --> Decide{"Vendor action"}
+  Decide -- "Cancel before shipping" --> VCancel["Shipment CANCELLED, restock,<br/>REVERSAL entry, refund flagged"]
+  Decide -- "Ship" --> Shipped["Shipment SHIPPED with carrier<br/>and tracking number"]
+  Shipped --> Delivered["Shipment DELIVERED<br/>customer confirms or vendor/admin marks"]
+  Delivered --> Hold["Ledger availableAt set to<br/>delivery time + hold days"]
+  Hold --> Join{"All shipments delivered<br/>or cancelled?"}
+  VCancel --> Join
+  Join -- No --> Wait["Order stays PAID while<br/>other shipments progress"]
+  Wait --> Join
+  Join -- Yes --> AllC{"All shipments<br/>cancelled?"}
+  AllC -- Yes --> OCancel["Order CANCELLED,<br/>admin refunds and records refund"]
+  OCancel --> End1(("End"))
+  AllC -- No --> Done["Order COMPLETED"]
+  Done --> Review["Customer reviews delivered items"]
+  Done --> Release["Hold period elapses,<br/>earnings become available"]
+  Release --> Payout["Vendor requests payout,<br/>admin approves and pays"]
+  Review --> End2(("End"))
+  Payout --> End2

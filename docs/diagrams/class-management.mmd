@@ -1,0 +1,92 @@
+classDiagram
+  direction LR
+  class CatalogService {
+    <<service>>
+    +searchProducts(params)
+    +getBrandFacets(categorySlug)
+    +getCategoryTree()
+    +getProductBySlug(slug)
+    +getProductReviews(productId)
+    +getRelatedProducts(product)
+    +getHomeRails()
+    +getStorefront(slug)
+  }
+  class WishlistService {
+    <<service>>
+    +toggleWishlist(userId, productId) boolean
+    +listWishlist(userId)
+  }
+  class VendorService {
+    <<service>>
+    +resolveBankAccount(accountNumber, bankCode)
+    +applyAsVendor(user, input)
+    +approveVendor(adminId, vendorId)
+    +rejectVendor(adminId, vendorId, reason)
+    +suspendVendor(adminId, vendorId, reason)
+    +setVendorCommission(adminId, vendorId, bps)
+    +updateStoreSettings(vendorId, input, logoUrl)
+    +updateBankDetails(vendorId, input)
+  }
+  class ProductService {
+    <<service>>
+    +createProduct(vendor, input, specs, imageUrls)
+    +updateProduct(vendor, productId, input, specs, newImages, removeIds)
+    +updateStock(vendorId, productId, stockQty)
+    +archiveProduct(vendorId, productId)
+    +deleteProduct(vendorId, productId)
+    +countLowStock(vendorId) number
+    +moderateProduct(adminId, productId, decision, reason)
+    +setFeatured(adminId, productId, featured)
+  }
+  class ReviewService {
+    <<service>>
+    +createReview(userId, input)
+    +replyToReview(vendorId, reviewId, reply)
+    +setReviewHidden(adminId, reviewId, hidden)
+  }
+  class AdminService {
+    <<service>>
+    +setUserBanned(adminId, userId, banned, reason)
+    +setUserRole(adminId, userId, role)
+    +saveCategory(adminId, input, categoryId)
+    +deleteCategory(adminId, categoryId)
+    +saveBrand(adminId, name, brandId)
+    +deleteBrand(adminId, brandId)
+  }
+  class AnalyticsService {
+    <<service>>
+    +getVendorDashboard(vendorId, days)
+    +getAdminDashboard(days)
+  }
+  class SpecTemplates {
+    <<domain>>
+    +parseSpecTemplate(value) List~SpecField~
+    +parseSpecValues(value) SpecValues
+    +specsFromForm(template, input) SpecValues
+    +formatSpecValue(field, value) string
+  }
+  class PaymentGateway {
+    <<interface>>
+  }
+  class SettingsService {
+    <<service>>
+  }
+  class NotificationService {
+    <<service>>
+  }
+  class AuditService {
+    <<service>>
+  }
+
+  WishlistService ..> CatalogService : publicProductWhere
+  VendorService ..> PaymentGateway : listBanks, resolveAccount
+  VendorService ..> AuditService
+  VendorService ..> NotificationService
+  ProductService ..> SettingsService : autoApproveProducts
+  ProductService ..> AuditService
+  ProductService ..> NotificationService
+  ReviewService ..> AuditService
+  ReviewService ..> NotificationService
+  AdminService ..> AuditService
+  AdminService ..> SpecTemplates : parseSpecTemplate
+  AnalyticsService ..> ProductService : countLowStock

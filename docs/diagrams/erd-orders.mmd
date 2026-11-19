@@ -1,0 +1,102 @@
+erDiagram
+  Order {
+    String id PK
+    String orderNumber UK
+    String userId FK
+    OrderStatus status
+    Int subtotalKobo
+    Int shippingKobo
+    Int totalKobo
+    Json shippingAddress "snapshot"
+    String contactEmail
+    String contactPhone
+    String notes "nullable"
+    DateTime paidAt "nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  VendorOrder {
+    String id PK
+    String orderId FK
+    String vendorId FK
+    VendorOrderStatus status
+    Int subtotalKobo
+    Int shippingKobo
+    Int commissionBps
+    Int commissionKobo
+    Int vendorNetKobo
+    String carrier "nullable"
+    String trackingNumber "nullable"
+    String cancelReason "nullable"
+    Boolean refundRequired
+    DateTime shippedAt "nullable"
+    DateTime deliveredAt "nullable"
+    DateTime cancelledAt "nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  OrderItem {
+    String id PK
+    String vendorOrderId FK
+    String productId FK "nullable"
+    String productName "snapshot"
+    String productImage "snapshot, nullable"
+    Int unitPriceKobo "snapshot"
+    Int quantity
+    Int lineTotalKobo
+  }
+  OrderEvent {
+    String id PK
+    String vendorOrderId FK
+    VendorOrderStatus status
+    String note "nullable"
+    String actorId "nullable"
+    DateTime createdAt
+  }
+  Payment {
+    String id PK
+    String orderId FK
+    String provider "flutterwave or simulated"
+    String txRef UK
+    String providerTxId "nullable"
+    Int amountKobo
+    String currency
+    PaymentStatus status
+    String checkoutUrl "nullable"
+    Json rawResponse "nullable"
+    DateTime verifiedAt "nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  Review {
+    String id PK
+    String productId FK
+    String userId FK
+    String orderItemId FK, UK
+    Int rating "1 to 5"
+    String title "nullable"
+    String comment
+    Boolean isHidden
+    String vendorReply "nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  User {
+    String id PK
+  }
+  VendorProfile {
+    String id PK
+  }
+  Product {
+    String id PK
+  }
+  User ||--o{ Order : "places"
+  User ||--o{ Review : "writes"
+  Product ||--o{ Review : "receives"
+  Order ||--|{ VendorOrder : "split into"
+  VendorProfile ||--o{ VendorOrder : "fulfils"
+  VendorOrder ||--|{ OrderItem : "contains"
+  Product |o--o{ OrderItem : "snapshotted in"
+  OrderItem ||--o| Review : "reviewed by"
+  VendorOrder ||--o{ OrderEvent : "has timeline"
+  Order ||--o{ Payment : "paid through"

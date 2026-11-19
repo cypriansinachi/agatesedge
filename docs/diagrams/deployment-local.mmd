@@ -1,0 +1,23 @@
+flowchart LR
+  Dev["Developer browser<br/>http://localhost:3000"]
+
+  subgraph Host["Developer machine"]
+    Next["next dev (Turbopack)<br/>port 3000"]
+    Up["public/uploads<br/>local storage driver"]
+    Tun["cloudflared or ngrok tunnel<br/>(only for real webhooks)"]
+    subgraph Docker["Docker Compose"]
+      PG[("postgres:16-alpine<br/>host port 5433<br/>databases voltmart, voltmart_test")]
+      MP["Mailpit<br/>SMTP 1025, web UI 8025"]
+    end
+  end
+
+  FLW["Flutterwave (test mode)"]
+
+  Dev -->|"HTTP"| Next
+  Dev -->|"view captured email :8025"| MP
+  Next -->|"TCP 5433"| PG
+  Next -->|"SMTP 1025"| MP
+  Next --> Up
+  Next -->|"REST (test secret key)"| FLW
+  FLW -->|"webhook"| Tun
+  Tun --> Next

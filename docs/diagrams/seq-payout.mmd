@@ -1,0 +1,75 @@
+sequenceDiagram
+  autonumber
+  actor V as Vendor
+  participant VA as requestPayoutAction
+  participant PS as payout.service
+  participant L as ledger.service
+  participant DB as PostgreSQL
+  actor AD as Administrator
+  participant AA as Admin actions
+  participant G as PaymentGateway
+  participant F as Flutterwave
+  participant WH as Webhook route
+  participant M as SMTP
+
+  V->>VA: Request payout (amount in naira)
+  VA->>VA: requireVendor() and Zod payoutRequestSchema (naira to kobo)
+  VA->>PS: requestPayout(vendorId, amountKobo)
+  PS->>DB: BEGIN
+  PS->>DB: SELECT id FROM vendor_profile WHERE id = vendorId FOR UPDATE
+  Note right of DB: A concurrent request by the same vendor waits here
+  PS->>DB: Check store APPROVED and read minPayoutKobo
+  PS->>L: getVendorBalances(vendorId, tx)
+  L->>DB: SUM available and pending ledger entries
+  PS->>PS: Check amount is at most ₦20,000,000, then<br/>validatePayoutAmount(amount, available, minimum)
+  alt Above the limit, below minimum or above available balance
+    PS-->>VA: AppError and rollback
+  else Valid amount
+    PS->>DB: INSERT payout REQUESTED with reference and bank snapshot
+    PS->>DB: INSERT ledger_entry PAYOUT_DEBIT (-amount, available now)
+    PS->>DB: INSERT notification for every admin, COMMIT
+    PS-->>VA: Payout requested
+  end
+
+  AD->>AA: approvePayoutAction(payoutId, method)
+  AA->>AA: requireAdmin()
+  AA->>PS: approvePayout(adminId, payoutId, method)
+  PS->>DB: UPDATE payout SET PROCESSING WHERE id matches AND status = REQUESTED
+  alt 0 rows updated
+    PS-->>AA: AppError, payout no longer awaiting approval
+  else Claimed by this administrator
+    alt Manual payment
+      PS->>PS: finalisePayout(PAID)
+    else Flutterwave transfer
+      PS->>G: createTransfer(reference, amount, bankCode, accountNumber)
+      G->>F: POST /v3/transfers
+      alt Transfer could not be initiated
+        F-->>G: Error
+        PS->>DB: UPDATE payout SET REQUESTED (claim released)
+        PS-->>AA: AppError, retry or pay manually
+      else Transfer accepted
+        F-->>G: Transfer id and status
+        PS->>DB: UPDATE payout SET providerTransferId, INSERT audit payout.approve
+        Note over PS,F: If the response is already SUCCESSFUL or FAILED<br/>(for example in simulation mode) finalisePayout runs at once
+        F->>WH: Later, POST transfer.completed with verif-hash
+        WH->>WH: Validate signature, else HTTP 401
+        WH->>PS: handleTransferWebhook(transferId)
+        PS->>G: fetchTransfer(transferId)
+        G->>F: GET /v3/transfers/:id
+        F-->>G: Status and reference
+        PS->>PS: finalisePayout(PAID or FAILED)
+      end
+    end
+    PS->>DB: BEGIN, UPDATE payout SET final status WHERE status = PROCESSING (idempotent)
+    opt Status FAILED
+      PS->>DB: INSERT ledger_entry PAYOUT_REVERSAL (+amount)
+    end
+    PS->>DB: INSERT vendor notification and audit_log, COMMIT
+    PS--)M: Payout sent email (PAID only)
+  end
+
+  opt Rejection
+    AD->>AA: rejectPayoutAction(payoutId, reason)
+    AA->>PS: rejectPayout(adminId, payoutId, reason)
+    PS->>DB: UPDATE payout SET REJECTED WHERE status = REQUESTED,<br/>INSERT PAYOUT_REVERSAL (+amount), notification and audit payout.reject
+  end

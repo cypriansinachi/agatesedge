@@ -1,0 +1,34 @@
+sequenceDiagram
+  autonumber
+  actor U as Customer
+  participant B as Browser
+  participant E as CDN / edge
+  participant X as proxy.ts
+  participant R as Next.js RSC renderer
+  participant C as use-cache store
+  participant S as Service layer
+  participant DB as PostgreSQL
+
+  U->>B: Open /products?q=laptop
+  B->>E: GET /products?q=laptop
+  Note over X: Only /cart, /checkout, /account, /vendor and /admin<br/>are matched by the proxy (session-cookie check)
+  E->>R: Forward request
+  R-->>B: Flush prerendered static shell immediately<br/>(header frame, headings, Suspense fallbacks)
+  R->>R: Await searchParams inside Suspense boundary
+  R->>C: getCachedCategoryTree() tag "categories"
+  alt Cache hit
+    C-->>R: Category tree
+  else Cache miss
+    C->>S: getCategoryTree()
+    S->>DB: SELECT categories (parentId IS NULL, isActive)
+    DB-->>S: Rows
+    S-->>C: Result stored with cacheLife "hours"
+    C-->>R: Category tree
+  end
+  R->>S: searchProducts(q, filters, sort, page)
+  S->>DB: SELECT products WHERE ACTIVE AND vendor APPROVED AND terms ILIKE<br/>ORDER BY ... LIMIT 24 (plus COUNT)
+  DB-->>S: Page of products and total
+  S-->>R: Result
+  R-->>B: Stream RSC chunks that replace the fallbacks
+  B->>B: Hydrate Client Components (sort select, filter form)
+  B-->>U: Interactive results page

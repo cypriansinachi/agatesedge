@@ -1,0 +1,19 @@
+stateDiagram-v2
+  direction LR
+  [*] --> PENDING_PAYMENT : placeOrder
+  PENDING_PAYMENT --> PAID : payment verified, at least one shipment confirmed
+  PENDING_PAYMENT --> PAYMENT_FAILED : verification failed or amount mismatch
+  PENDING_PAYMENT --> CANCELLED : customer cancels unpaid order, or every shipment out of stock at confirmation
+  PAYMENT_FAILED --> PENDING_PAYMENT : customer retries payment
+  PAYMENT_FAILED --> PAID : an earlier attempt is later verified successful
+  PAYMENT_FAILED --> CANCELLED : customer cancels
+  PAID --> COMPLETED : every shipment delivered or cancelled
+  PAID --> CANCELLED : every shipment cancelled
+  COMPLETED --> [*]
+  CANCELLED --> [*]
+  note right of CANCELLED
+    A payment that arrives after
+    cancellation leaves the order
+    CANCELLED and flags its
+    shipments for refund
+  end note

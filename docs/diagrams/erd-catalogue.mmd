@@ -1,0 +1,88 @@
+erDiagram
+  Category {
+    String id PK
+    String name
+    String slug UK
+    String description "nullable"
+    String icon "nullable"
+    String parentId FK "nullable"
+    Json specTemplate "nullable"
+    Int sortOrder
+    Boolean isActive
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  Brand {
+    String id PK
+    String name UK
+    String slug UK
+    String logoUrl "nullable"
+    DateTime createdAt
+  }
+  Product {
+    String id PK
+    String vendorId FK
+    String categoryId FK
+    String brandId FK "nullable"
+    String name
+    String slug UK
+    String shortDescription "nullable"
+    String description
+    Int priceKobo
+    Int compareAtKobo "nullable"
+    Int stockQty
+    Int lowStockThreshold
+    String sku "unique per vendor"
+    ProductCondition condition
+    Int warrantyMonths
+    Json specs
+    ProductStatus status
+    String statusReason "nullable"
+    Boolean isFeatured
+    Float ratingAvg "denormalised"
+    Int ratingCount "denormalised"
+    Int soldCount "denormalised"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  ProductImage {
+    String id PK
+    String productId FK
+    String url
+    String alt "nullable"
+    Int sortOrder
+  }
+  Cart {
+    String id PK
+    String userId FK, UK
+    DateTime updatedAt
+  }
+  CartItem {
+    String id PK
+    String cartId FK
+    String productId FK
+    Int quantity
+    DateTime addedAt
+  }
+  WishlistItem {
+    String id PK
+    String userId FK
+    String productId FK
+    DateTime createdAt
+  }
+  User {
+    String id PK
+  }
+  VendorProfile {
+    String id PK
+  }
+  User ||--o| Cart : "has"
+  User ||--o{ WishlistItem : "saves"
+  Cart ||--o{ CartItem : "contains"
+  Product ||--o{ CartItem : "added as"
+  Product ||--o{ WishlistItem : "saved as"
+  VendorProfile ||--o{ Product : "lists"
+  Category |o--o{ Category : "parent of"
+  Category ||--o{ Product : "classifies"
+  Brand |o--o{ Product : "brands"
+  Product ||--o{ ProductImage : "has"

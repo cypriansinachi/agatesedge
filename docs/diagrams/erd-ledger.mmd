@@ -1,0 +1,49 @@
+erDiagram
+  LedgerEntry {
+    String id PK
+    String vendorId FK
+    String vendorOrderId FK "nullable"
+    String payoutId FK "nullable"
+    LedgerEntryType type
+    Int amountKobo "signed"
+    String description
+    DateTime availableAt "nullable = on hold"
+    DateTime createdAt
+  }
+  Payout {
+    String id PK
+    String vendorId FK
+    Int amountKobo
+    PayoutStatus status
+    String reference UK
+    String bankCode "snapshot"
+    String bankName "snapshot"
+    String accountNumber "snapshot"
+    String accountName "snapshot"
+    String providerTransferId "nullable"
+    String method "nullable"
+    String note "nullable"
+    String processedById "nullable"
+    DateTime requestedAt
+    DateTime processedAt "nullable"
+  }
+  PlatformSetting {
+    String id PK "default"
+    Int commissionBps
+    Int holdDays
+    Int shippingFeeKobo
+    Int freeShippingMinKobo "nullable"
+    Int minPayoutKobo
+    Boolean autoApproveProducts
+    DateTime updatedAt
+  }
+  VendorProfile {
+    String id PK
+  }
+  VendorOrder {
+    String id PK
+  }
+  VendorProfile ||--o{ LedgerEntry : "wallet of"
+  VendorOrder |o--o{ LedgerEntry : "generates"
+  VendorProfile ||--o{ Payout : "requests"
+  Payout |o--o{ LedgerEntry : "reserved by"

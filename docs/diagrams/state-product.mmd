@@ -1,0 +1,26 @@
+stateDiagram-v2
+  [*] --> DRAFT : vendor saves as draft
+  [*] --> PENDING_REVIEW : vendor submits
+  DRAFT --> PENDING_REVIEW : vendor submits
+  REJECTED --> PENDING_REVIEW : vendor edits and resubmits
+  ARCHIVED --> PENDING_REVIEW : vendor resubmits
+  PENDING_REVIEW --> DRAFT : vendor saves as draft
+  REJECTED --> DRAFT : vendor saves as draft
+  ARCHIVED --> DRAFT : vendor saves as draft
+  PENDING_REVIEW --> ACTIVE : admin approves
+  REJECTED --> ACTIVE : admin approves after reconsideration
+  PENDING_REVIEW --> REJECTED : admin rejects with reason
+  ACTIVE --> REJECTED : admin takes listing down with reason
+  ACTIVE --> ACTIVE : vendor edits, listing stays live
+  ACTIVE --> ARCHIVED : vendor archives
+  DRAFT --> ARCHIVED : vendor archives
+  DRAFT --> [*] : vendor deletes, never ordered
+  ARCHIVED --> [*] : vendor deletes, never ordered
+  note left of PENDING_REVIEW
+    With autoApproveProducts enabled,
+    every submit goes directly to ACTIVE
+  end note
+  note right of ACTIVE
+    Visible to shoppers only while the
+    vendor's store is APPROVED
+  end note

@@ -1,0 +1,14 @@
+stateDiagram-v2
+  direction LR
+  [*] --> PENDING : applyAsVendor with verified bank account
+  PENDING --> APPROVED : admin approves, user role set to vendor
+  PENDING --> REJECTED : admin rejects with reason
+  REJECTED --> PENDING : applicant corrects and re-applies
+  APPROVED --> SUSPENDED : admin suspends with reason, or owner account banned
+  SUSPENDED --> APPROVED : admin reinstates
+  note right of SUSPENDED
+    Products hidden and payouts blocked.
+    requireVendor() redirects to /sell.
+    Unbanning the owner does not
+    reinstate the store automatically
+  end note

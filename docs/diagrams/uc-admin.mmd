@@ -1,0 +1,55 @@
+flowchart LR
+  Admin["«actor»<br/>Administrator"]
+
+  subgraph VM["Agatesedge: administrator use cases"]
+    direction TB
+    A1(["View platform dashboard"])
+    A2(["Approve or reject vendor application"])
+    A3(["Suspend or reinstate vendor"])
+    A4(["Set vendor commission rate"])
+    A5(["Moderate products"])
+    A6(["Feature products"])
+    A7(["Manage categories and spec templates"])
+    A8(["Manage brands"])
+    A9(["Search and inspect orders"])
+    A10(["Cancel shipment"])
+    A11(["Record refund"])
+    A12(["Re-verify payment"])
+    A13(["Approve payout"])
+    A14(["Initiate bank transfer"])
+    A15(["Reject payout"])
+    A16(["Manage users and roles"])
+    A17(["Ban or unban user"])
+    A18(["Moderate reviews"])
+    A19(["Configure platform settings"])
+    A20(["Browse audit log"])
+    A21(["Search, filter and sort tables"])
+    A22(["Export table to CSV"])
+  end
+
+  FLW["«external system»<br/>Flutterwave"]
+
+  Admin --- A1
+  Admin --- A2
+  Admin --- A3
+  Admin --- A4
+  Admin --- A5
+  Admin --- A6
+  Admin --- A7
+  Admin --- A8
+  Admin --- A9
+  Admin --- A13
+  Admin --- A15
+  Admin --- A16
+  Admin --- A18
+  Admin --- A19
+  Admin --- A20
+  Admin --- A21
+  A22 -.->|«extend»| A21
+  A9 -.->|«extend»| A10
+  A9 -.->|«extend»| A11
+  A9 -.->|«extend»| A12
+  A13 -.->|«extend»| A14
+  A16 -.->|«extend»| A17
+  A12 --- FLW
+  A14 --- FLW

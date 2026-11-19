@@ -1,0 +1,49 @@
+sequenceDiagram
+  autonumber
+  actor V as Vendor
+  actor C as Customer
+  participant VA as Vendor actions
+  participant SA as Shop actions
+  participant O as order.service
+  participant SM as order-state.ts
+  participant L as ledger.service
+  participant R as review.service
+  participant DB as PostgreSQL
+  participant M as SMTP
+
+  Note over V,DB: Precondition: payment confirmed, vendor_order PROCESSING,<br/>SALE_CREDIT and COMMISSION entries held (availableAt is null)
+
+  V->>VA: shipOrderAction(vendorOrderId, carrier, trackingNumber)
+  VA->>VA: requireVendor() and Zod shipSchema
+  VA->>O: shipVendorOrder(vendor actor, input)
+  O->>DB: BEGIN and load vendor_order with order and vendor
+  O->>O: loadForActor() requires vendorId to equal the acting vendor
+  O->>SM: assertTransition(PROCESSING, SHIPPED)
+  O->>DB: UPDATE vendor_order SET SHIPPED, carrier, trackingNumber, shippedAt<br/>WHERE id matches AND status = PROCESSING
+  O->>DB: INSERT order_event and customer notification, COMMIT
+  O--)M: Order shipped email to the customer
+
+  C->>SA: confirmDeliveryAction(vendorOrderId)
+  SA->>SA: requireUser()
+  SA->>O: markDelivered(customer actor, vendorOrderId)
+  O->>DB: BEGIN and load vendor_order
+  O->>O: loadForActor() requires the order to belong to the customer
+  O->>SM: assertTransition(SHIPPED, DELIVERED)
+  O->>DB: UPDATE vendor_order SET DELIVERED, deliveredAt WHERE status = SHIPPED
+  O->>DB: Read platform_setting.holdDays
+  O->>DB: UPDATE ledger_entry SET availableAt = deliveredAt + holdDays<br/>WHERE vendorOrderId matches AND availableAt is null
+  O->>DB: INSERT order_event
+  O->>SM: deriveOrderStatus(current, shipment statuses)
+  O->>DB: UPDATE order SET COMPLETED if every shipment is terminal
+  O->>DB: INSERT vendor notification, COMMIT
+
+  Note over V,DB: The hold period elapses. No scheduled job is required.
+
+  V->>L: Open /vendor/earnings (page calls getVendorBalances)
+  L->>DB: SUM amounts with availableAt at or before now (available)<br/>and with availableAt null or in the future (pending)
+  L-->>V: Available balance now includes the shipment's net earnings
+
+  C->>SA: submitReviewAction(orderItemId, rating, title, comment)
+  SA->>R: createReview(userId, input)
+  R->>DB: BEGIN, check ownership, shipment DELIVERED, no existing review
+  R->>DB: INSERT review, recompute product ratingAvg and ratingCount,<br/>notify vendor, COMMIT

@@ -1,0 +1,34 @@
+---
+config:
+  flowchart:
+    wrappingWidth: 300
+---
+flowchart TD
+  Start(("Start")) --> Browse["Customer browses and adds items to cart"]
+  Browse --> CartOK{"Cart valid?<br/>active, in stock, vendor approved"}
+  CartOK -- No --> FixCart["Customer adjusts or removes flagged items"]
+  FixCart --> CartOK
+  CartOK -- Yes --> Create["Customer selects address. System splits the cart by vendor,<br/>computes shipping, commission and totals, and creates<br/>Order PENDING_PAYMENT with one VendorOrder<br/>per vendor AWAITING_PAYMENT"]
+  Create --> Avail{"Products still active<br/>and in stock?"}
+  Avail -- No --> NotAvail["Show error, order stays unpaid"]
+  NotAvail --> CancelQ
+  Avail -- Yes --> Pay["Customer pays on Flutterwave hosted checkout.<br/>System re-verifies the transaction<br/>via callback and/or webhook"]
+  Pay --> Ok{"Successful, reference,<br/>amount and currency correct?"}
+  Ok -- No --> Failed["Payment FAILED, Order PAYMENT_FAILED"]
+  Failed --> Retry{"Customer retries?"}
+  Retry -- Yes --> Avail
+  Retry -- No --> CancelQ{"Customer cancels<br/>unpaid order?"}
+  CancelQ -- Yes --> Cancelled["Order and shipments CANCELLED"]
+  Cancelled --> End1(("End"))
+  CancelQ -- No --> Unpaid["Order remains unpaid"]
+  Unpaid --> End2(("End"))
+  Ok -- Yes --> First{"First confirmation<br/>of this payment?"}
+  First -- No --> Dup["Ignore duplicate confirmation"]
+  Dup --> End3(("End"))
+  First -- Yes --> Each[["For each vendor shipment"]]
+  Each --> Stock{"Stock reserved by<br/>conditional decrement?"}
+  Stock -- No --> AutoCancel["Shipment CANCELLED,<br/>refund flagged, admins notified"]
+  Stock -- Yes --> Proc["Shipment PROCESSING,<br/>SALE_CREDIT and COMMISSION held"]
+  AutoCancel --> Paid["Order status derived:<br/>PAID, or CANCELLED if no shipment confirmed"]
+  Proc --> Paid
+  Paid --> ToPart2(("Part 2"))

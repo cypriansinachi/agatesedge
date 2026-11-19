@@ -1,0 +1,328 @@
+erDiagram
+  User {
+    String id PK
+    String name
+    String email UK
+    Boolean emailVerified
+    String image "nullable"
+    String role "customer, vendor or admin"
+    Boolean banned
+    String banReason "nullable"
+    DateTime banExpires "nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  Session {
+    String id PK
+    DateTime expiresAt
+    String token UK
+    String ipAddress "nullable"
+    String userAgent "nullable"
+    String userId FK
+    String impersonatedBy "nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  Account {
+    String id PK
+    String accountId
+    String providerId
+    String userId FK
+    String accessToken "nullable"
+    String refreshToken "nullable"
+    String idToken "nullable"
+    DateTime accessTokenExpiresAt "nullable"
+    DateTime refreshTokenExpiresAt "nullable"
+    String scope "nullable"
+    String password "hash, nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  Verification {
+    String id PK
+    String identifier
+    String value
+    DateTime expiresAt
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  VendorProfile {
+    String id PK
+    String userId FK, UK
+    String storeName
+    String slug UK
+    String description "nullable"
+    String logoUrl "nullable"
+    String phone
+    String businessEmail
+    String address
+    String city
+    String state
+    String businessRegNo "nullable"
+    String bankCode
+    String bankName
+    String accountNumber
+    String accountName
+    VendorStatus status
+    String statusReason "nullable"
+    Int commissionBps "nullable override"
+    DateTime approvedAt "nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  Category {
+    String id PK
+    String name
+    String slug UK
+    String description "nullable"
+    String icon "nullable"
+    String parentId FK "nullable"
+    Json specTemplate "nullable"
+    Int sortOrder
+    Boolean isActive
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  Brand {
+    String id PK
+    String name UK
+    String slug UK
+    String logoUrl "nullable"
+    DateTime createdAt
+  }
+  Product {
+    String id PK
+    String vendorId FK
+    String categoryId FK
+    String brandId FK "nullable"
+    String name
+    String slug UK
+    String shortDescription "nullable"
+    String description
+    Int priceKobo
+    Int compareAtKobo "nullable"
+    Int stockQty
+    Int lowStockThreshold
+    String sku "unique per vendor"
+    ProductCondition condition
+    Int warrantyMonths
+    Json specs
+    ProductStatus status
+    String statusReason "nullable"
+    Boolean isFeatured
+    Float ratingAvg "denormalised"
+    Int ratingCount "denormalised"
+    Int soldCount "denormalised"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  ProductImage {
+    String id PK
+    String productId FK
+    String url
+    String alt "nullable"
+    Int sortOrder
+  }
+  Address {
+    String id PK
+    String userId FK
+    String fullName
+    String phone
+    String line1
+    String line2 "nullable"
+    String city
+    String state
+    String postalCode "nullable"
+    String country
+    Boolean isDefault
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  Cart {
+    String id PK
+    String userId FK, UK
+    DateTime updatedAt
+  }
+  CartItem {
+    String id PK
+    String cartId FK
+    String productId FK
+    Int quantity
+    DateTime addedAt
+  }
+  WishlistItem {
+    String id PK
+    String userId FK
+    String productId FK
+    DateTime createdAt
+  }
+  Review {
+    String id PK
+    String productId FK
+    String userId FK
+    String orderItemId FK, UK
+    Int rating "1 to 5"
+    String title "nullable"
+    String comment
+    Boolean isHidden
+    String vendorReply "nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  Order {
+    String id PK
+    String orderNumber UK
+    String userId FK
+    OrderStatus status
+    Int subtotalKobo
+    Int shippingKobo
+    Int totalKobo
+    Json shippingAddress "snapshot"
+    String contactEmail
+    String contactPhone
+    String notes "nullable"
+    DateTime paidAt "nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  VendorOrder {
+    String id PK
+    String orderId FK
+    String vendorId FK
+    VendorOrderStatus status
+    Int subtotalKobo
+    Int shippingKobo
+    Int commissionBps
+    Int commissionKobo
+    Int vendorNetKobo
+    String carrier "nullable"
+    String trackingNumber "nullable"
+    String cancelReason "nullable"
+    Boolean refundRequired
+    DateTime shippedAt "nullable"
+    DateTime deliveredAt "nullable"
+    DateTime cancelledAt "nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  OrderItem {
+    String id PK
+    String vendorOrderId FK
+    String productId FK "nullable"
+    String productName "snapshot"
+    String productImage "snapshot, nullable"
+    Int unitPriceKobo "snapshot"
+    Int quantity
+    Int lineTotalKobo
+  }
+  OrderEvent {
+    String id PK
+    String vendorOrderId FK
+    VendorOrderStatus status
+    String note "nullable"
+    String actorId "nullable"
+    DateTime createdAt
+  }
+  Payment {
+    String id PK
+    String orderId FK
+    String provider "flutterwave or simulated"
+    String txRef UK
+    String providerTxId "nullable"
+    Int amountKobo
+    String currency
+    PaymentStatus status
+    String checkoutUrl "nullable"
+    Json rawResponse "nullable"
+    DateTime verifiedAt "nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  LedgerEntry {
+    String id PK
+    String vendorId FK
+    String vendorOrderId FK "nullable"
+    String payoutId FK "nullable"
+    LedgerEntryType type
+    Int amountKobo "signed"
+    String description
+    DateTime availableAt "nullable = on hold"
+    DateTime createdAt
+  }
+  Payout {
+    String id PK
+    String vendorId FK
+    Int amountKobo
+    PayoutStatus status
+    String reference UK
+    String bankCode "snapshot"
+    String bankName "snapshot"
+    String accountNumber "snapshot"
+    String accountName "snapshot"
+    String providerTransferId "nullable"
+    String method "nullable"
+    String note "nullable"
+    String processedById "nullable"
+    DateTime requestedAt
+    DateTime processedAt "nullable"
+  }
+  PlatformSetting {
+    String id PK "default"
+    Int commissionBps
+    Int holdDays
+    Int shippingFeeKobo
+    Int freeShippingMinKobo "nullable"
+    Int minPayoutKobo
+    Boolean autoApproveProducts
+    DateTime updatedAt
+  }
+  Notification {
+    String id PK
+    String userId FK
+    String type
+    String title
+    String body
+    String link "nullable"
+    DateTime readAt "nullable"
+    DateTime createdAt
+  }
+  AuditLog {
+    String id PK
+    String actorId FK "nullable"
+    String action
+    String entityType
+    String entityId
+    Json metadata "nullable"
+    DateTime createdAt
+  }
+
+  User ||--o{ Session : "has"
+  User ||--o{ Account : "authenticates with"
+  User ||--o| VendorProfile : "owns"
+  User ||--o{ Address : "saves"
+  User ||--o| Cart : "has"
+  User ||--o{ WishlistItem : "saves"
+  User ||--o{ Order : "places"
+  User ||--o{ Review : "writes"
+  User ||--o{ Notification : "receives"
+  User |o--o{ AuditLog : "performs"
+  Cart ||--o{ CartItem : "contains"
+  Product ||--o{ CartItem : "added as"
+  Product ||--o{ WishlistItem : "saved as"
+  VendorProfile ||--o{ Product : "lists"
+  Category |o--o{ Category : "parent of"
+  Category ||--o{ Product : "classifies"
+  Brand |o--o{ Product : "brands"
+  Product ||--o{ ProductImage : "has"
+  Product ||--o{ Review : "receives"
+  Order ||--|{ VendorOrder : "split into"
+  VendorProfile ||--o{ VendorOrder : "fulfils"
+  VendorOrder ||--|{ OrderItem : "contains"
+  Product |o--o{ OrderItem : "snapshotted in"
+  OrderItem ||--o| Review : "reviewed by"
+  VendorOrder ||--o{ OrderEvent : "has timeline"
+  Order ||--o{ Payment : "paid through"
+  VendorProfile ||--o{ LedgerEntry : "wallet of"
+  VendorOrder |o--o{ LedgerEntry : "generates"
+  VendorProfile ||--o{ Payout : "requests"
+  Payout |o--o{ LedgerEntry : "reserved by"

@@ -1,0 +1,51 @@
+flowchart LR
+  Customer["«actor»<br/>Customer"]
+  Vendor["«actor»<br/>Vendor"]
+
+  subgraph VM["Agatesedge system boundary"]
+    direction TB
+    subgraph Shop["Shopping"]
+      direction TB
+      U1(["Browse, search and filter catalogue"])
+      U2(["Manage cart, wishlist and addresses"])
+      U3(["Check out and pay"])
+      U4(["Track orders and confirm delivery"])
+      U5(["Review purchased items"])
+      U6(["Apply to sell"])
+    end
+    subgraph Sell["Selling"]
+      direction TB
+      U7(["Manage products and inventory"])
+      U8(["Fulfil shipments"])
+      U9(["View earnings and request payouts"])
+    end
+    subgraph Govern["Administration"]
+      direction TB
+      U10(["Govern vendors, products and reviews"])
+      U11(["Manage categories and brands"])
+      U12(["Oversee orders and refunds"])
+      U13(["Process payouts"])
+      U14(["Manage users, settings and audit log"])
+    end
+  end
+
+  Admin["«actor»<br/>Administrator"]
+  FLW["«external system»<br/>Flutterwave"]
+
+  Customer --- U1
+  Customer --- U2
+  Customer --- U3
+  Customer --- U4
+  Customer --- U5
+  Customer --- U6
+  Vendor --- U7
+  Vendor --- U8
+  Vendor --- U9
+  U10 --- Admin
+  U11 --- Admin
+  U12 --- Admin
+  U13 --- Admin
+  U14 --- Admin
+  U3 --- FLW
+  U6 --- FLW
+  U13 --- FLW

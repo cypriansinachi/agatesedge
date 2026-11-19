@@ -1,0 +1,127 @@
+classDiagram
+  direction LR
+  class OrderService {
+    <<service>>
+    +getCheckoutQuote(userId)
+    +placeOrder(buyer, input)
+    +startPayment(orderId, buyer)
+    +cancelUnpaidOrder(userId, orderId)
+    +reserveStock(tx, items) boolean
+    +restock(tx, items)
+    +syncOrderStatus(tx, orderId) OrderStatus
+    +shipVendorOrder(actor, input)
+    +markDelivered(actor, vendorOrderId)
+    +cancelVendorOrder(actor, input)
+    +reverseEarnings(tx, vendorOrderId, vendorId, description)
+    +markRefunded(adminId, vendorOrderId)
+  }
+  class PaymentService {
+    <<service>>
+    +confirmPayment(txRef, transactionId) ConfirmResult
+    +reverifyPayment(paymentId) ConfirmResult
+    -markPaymentFailed(paymentId, orderId, verified, reason)
+    -fulfilPaidOrder(paymentId, verified) ConfirmResult
+  }
+  class PayoutService {
+    <<service>>
+    +requestPayout(vendorId, amountKobo) Payout
+    +approvePayout(adminId, payoutId, method)
+    +finalisePayout(payoutId, status)
+    +rejectPayout(adminId, payoutId, reason)
+    +handleTransferWebhook(transferId)
+  }
+  class LedgerService {
+    <<service>>
+    +getVendorBalances(vendorId, client, now) VendorBalances
+    +listLedgerEntries(vendorId, page)
+  }
+  class CartService {
+    <<service>>
+    +getCart(userId) CartView
+    +addToCart(userId, productId, quantity)
+    +updateCartItem(userId, itemId, quantity)
+    +removeCartItem(userId, itemId)
+  }
+  class SettingsService {
+    <<service>>
+    +getSettings(client)
+    +getPricingSettings(client) PricingSettings
+    +updateSettings(actorId, input)
+  }
+  class NotificationService {
+    <<service>>
+    +notify(client, input)
+    +notifyAdmins(client, input)
+    +emailUser(to, subject, content)
+  }
+  class AuditService {
+    <<service>>
+    +audit(client, entry)
+    +listAuditLogs(filter)
+  }
+  class PaymentGateway {
+    <<interface>>
+    +name
+    +initializePayment(input) checkoutUrl
+    +verifyTransaction(transactionId) VerifiedTransaction
+    +verifyByReference(txRef) VerifiedTransaction
+    +listBanks() List~Bank~
+    +resolveAccount(accountNumber, bankCode) accountName
+    +createTransfer(input) TransferResult
+    +fetchTransfer(transferId) TransferResult
+  }
+  class FlutterwaveGateway {
+    <<adapter>>
+    -flwRequest(path, init)
+  }
+  class SimulatedGateway {
+    <<adapter>>
+    -parseSimulatedId(transactionId)
+  }
+  class Pricing {
+    <<domain>>
+    +quoteCheckout(lines, settings, overrides) CheckoutQuote
+    +shippingFor(subtotalKobo, settings) number
+  }
+  class OrderStateMachine {
+    <<domain>>
+    +VENDOR_ORDER_TRANSITIONS
+    +canTransition(from, to) boolean
+    +assertTransition(from, to)
+    +isTerminal(status) boolean
+    +deriveOrderStatus(current, shipments) OrderStatus
+  }
+  class LedgerRules {
+    <<domain>>
+    +computeBalances(entries, now) Balances
+    +releaseDate(deliveredAt, holdDays) Date
+    +validatePayoutAmount(amount, available, minimum) string
+  }
+  class Money {
+    <<utility>>
+    +applyBps(amountKobo, bps) number
+    +nairaToKobo(naira) number
+    +koboToNaira(kobo) number
+    +formatNaira(kobo) string
+  }
+
+  PaymentService ..> OrderService : reserveStock
+  PaymentService ..> PaymentGateway : verifyTransaction
+  PaymentService ..> OrderStateMachine : deriveOrderStatus
+  PaymentService ..> NotificationService
+  OrderService ..> CartService : reads cart
+  OrderService ..> Pricing : quoteCheckout
+  OrderService ..> OrderStateMachine : assertTransition
+  OrderService ..> LedgerRules : releaseDate
+  OrderService ..> SettingsService
+  OrderService ..> NotificationService
+  OrderService ..> PaymentGateway : initializePayment
+  PayoutService ..> LedgerService : getVendorBalances
+  PayoutService ..> LedgerRules : validatePayoutAmount
+  PayoutService ..> PaymentGateway : createTransfer
+  PayoutService ..> SettingsService
+  PayoutService ..> AuditService
+  PayoutService ..> NotificationService
+  Pricing ..> Money : applyBps
+  PaymentGateway <|.. FlutterwaveGateway
+  PaymentGateway <|.. SimulatedGateway

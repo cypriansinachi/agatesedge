@@ -1,0 +1,65 @@
+sequenceDiagram
+  autonumber
+  actor U as Applicant
+  participant B as Browser /sell
+  participant VA as Vendor actions
+  participant VS as vendor.service
+  participant G as PaymentGateway
+  participant F as Flutterwave
+  participant DB as PostgreSQL
+  actor AD as Administrator
+  participant AA as Admin actions
+  participant M as SMTP
+
+  U->>B: Fill store details, select bank, enter account number
+  B->>VA: resolveAccountAction(bankCode, accountNumber)
+  VA->>VA: requireUser() and Zod bankDetailsSchema (10-digit NUBAN)
+  VA->>VS: resolveBankAccount(accountNumber, bankCode)
+  VS->>G: listBanks()
+  G->>F: GET /v3/banks/NG
+  F-->>G: Bank list
+  VS->>G: resolveAccount(accountNumber, bankCode)
+  G->>F: POST /v3/accounts/resolve
+  F-->>G: account_name
+  G-->>VS: accountName
+  VS-->>VA: accountName and bankName
+  VA-->>B: Display the resolved account name for confirmation
+
+  U->>B: Submit application
+  B->>VA: applyAsVendorAction(form)
+  VA->>VA: requireUser() and Zod vendorApplicationSchema
+  VA->>VS: applyAsVendor(user, input)
+  VS->>DB: Find existing vendor_profile of the user
+  alt User is an admin, or has a non-rejected application
+    VS-->>VA: AppError shown to the applicant
+  else New application or re-application after rejection
+    VS->>G: resolveBankAccount() again on the server
+    G->>F: GET /v3/banks/NG and POST /v3/accounts/resolve
+    F-->>G: account_name
+    VS->>DB: Generate a unique store slug
+    VS->>DB: BEGIN, INSERT or UPDATE vendor_profile PENDING with verified accountName,<br/>INSERT notification for every admin, COMMIT
+    VA-->>B: Application submitted
+  end
+
+  AD->>AA: Open the application and click Approve
+  AA->>AA: requireAdmin()
+  AA->>VS: approveVendor(adminId, vendorId)
+  VS->>DB: BEGIN
+  VS->>DB: Load profile and check status is PENDING or SUSPENDED
+  VS->>DB: UPDATE vendor_profile SET APPROVED and approvedAt
+  VS->>DB: UPDATE user SET role = vendor
+  VS->>DB: INSERT audit_log vendor.approve and notification for applicant
+  VS->>DB: COMMIT
+  VS--)M: Store approved email to the business email
+  AA->>AA: updateTag(products) and refresh()
+  AA-->>AD: Vendor approved
+
+  opt Rejection instead of approval
+    AD->>AA: rejectVendorAction(id, reason)
+    AA->>VS: rejectVendor(adminId, vendorId, reason)
+    VS->>DB: Status REJECTED with reason, audit vendor.reject, notification
+    VS--)M: Application update email
+  end
+
+  U->>B: Open /vendor
+  Note over U,B: requireVendor() now passes (role vendor, store APPROVED)

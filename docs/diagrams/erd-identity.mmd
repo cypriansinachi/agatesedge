@@ -1,0 +1,112 @@
+erDiagram
+  User {
+    String id PK
+    String name
+    String email UK
+    Boolean emailVerified
+    String image "nullable"
+    String role "customer, vendor or admin"
+    Boolean banned
+    String banReason "nullable"
+    DateTime banExpires "nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  Session {
+    String id PK
+    DateTime expiresAt
+    String token UK
+    String ipAddress "nullable"
+    String userAgent "nullable"
+    String userId FK
+    String impersonatedBy "nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  Account {
+    String id PK
+    String accountId
+    String providerId
+    String userId FK
+    String accessToken "nullable"
+    String refreshToken "nullable"
+    String idToken "nullable"
+    DateTime accessTokenExpiresAt "nullable"
+    DateTime refreshTokenExpiresAt "nullable"
+    String scope "nullable"
+    String password "hash, nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  Verification {
+    String id PK
+    String identifier
+    String value
+    DateTime expiresAt
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  VendorProfile {
+    String id PK
+    String userId FK, UK
+    String storeName
+    String slug UK
+    String description "nullable"
+    String logoUrl "nullable"
+    String phone
+    String businessEmail
+    String address
+    String city
+    String state
+    String businessRegNo "nullable"
+    String bankCode
+    String bankName
+    String accountNumber
+    String accountName
+    VendorStatus status
+    String statusReason "nullable"
+    Int commissionBps "nullable override"
+    DateTime approvedAt "nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  Address {
+    String id PK
+    String userId FK
+    String fullName
+    String phone
+    String line1
+    String line2 "nullable"
+    String city
+    String state
+    String postalCode "nullable"
+    String country
+    Boolean isDefault
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  Notification {
+    String id PK
+    String userId FK
+    String type
+    String title
+    String body
+    String link "nullable"
+    DateTime readAt "nullable"
+    DateTime createdAt
+  }
+  AuditLog {
+    String id PK
+    String actorId FK "nullable"
+    String action
+    String entityType
+    String entityId
+    Json metadata "nullable"
+    DateTime createdAt
+  }
+  User ||--o{ Session : "has"
+  User ||--o{ Account : "authenticates with"
+  User ||--o| VendorProfile : "owns"
+  User ||--o{ Address : "saves"
+  User ||--o{ Notification : "receives"
+  User |o--o{ AuditLog : "performs"

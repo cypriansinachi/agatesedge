@@ -1,0 +1,57 @@
+flowchart LR
+  Applicant["«actor»<br/>Vendor applicant"]
+  Vendor["«actor»<br/>Vendor"]
+
+  subgraph VM["Agatesedge: vendor use cases"]
+    direction TB
+    V1(["Apply to sell"])
+    V2(["Verify bank account"])
+    V3(["View application status"])
+    V4(["Re-apply after rejection"])
+    V5(["View sales dashboard"])
+    V6(["Create or edit product"])
+    V7(["Fill category specifications"])
+    V8(["Upload product images"])
+    V9(["Submit product for review"])
+    V10(["Archive or delete product"])
+    V11(["Update stock levels"])
+    V12(["Process order queue"])
+    V13(["Ship shipment"])
+    V14(["Mark shipment delivered"])
+    V15(["Cancel shipment"])
+    V16(["View earnings ledger"])
+    V17(["Request payout"])
+    V18(["Reply to reviews"])
+    V19(["Update store settings"])
+    V20(["Change payout bank account"])
+    V21(["Search, filter and sort tables"])
+    V22(["Export table to CSV"])
+  end
+
+  FLW["«external system»<br/>Flutterwave"]
+
+  Applicant --- V1
+  Applicant --- V3
+  Applicant --- V4
+  Vendor --- V5
+  Vendor --- V6
+  Vendor --- V9
+  Vendor --- V10
+  Vendor --- V11
+  Vendor --- V12
+  Vendor --- V16
+  Vendor --- V17
+  Vendor --- V18
+  Vendor --- V19
+  Vendor --- V20
+  Vendor --- V21
+  V22 -.->|«extend»| V21
+  V1 -.->|«include»| V2
+  V4 -.->|«extend»| V1
+  V20 -.->|«include»| V2
+  V6 -.->|«include»| V7
+  V6 -.->|«include»| V8
+  V12 -.->|«extend»| V13
+  V12 -.->|«extend»| V14
+  V12 -.->|«extend»| V15
+  V2 --- FLW

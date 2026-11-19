@@ -1,0 +1,23 @@
+flowchart LR
+  User["Users<br/>desktop and mobile browsers"]
+
+  subgraph Vercel["Vercel platform"]
+    CDN["Edge network / CDN<br/>static assets, prerendered shells"]
+    Fn["Serverless Functions (Node.js)<br/>RSC rendering, Server Actions,<br/>Route Handlers, proxy"]
+  end
+
+  Neon[("Neon serverless PostgreSQL 16<br/>pooled TLS connection")]
+  Cloud["Vercel Blob<br/>product and store images"]
+  FLW["Flutterwave API v3<br/>hosted checkout, verify,<br/>banks, account resolve, transfers"]
+  SMTP["SMTP relay<br/>transactional email"]
+
+  User -->|"HTTPS"| CDN
+  CDN --> Fn
+  Fn -->|"pg driver over TLS"| Neon
+  Fn -->|"signed upload API"| Cloud
+  User -->|"image delivery over HTTPS"| Cloud
+  Fn -->|"REST with secret key"| FLW
+  User -->|"hosted checkout page"| FLW
+  FLW -->|"webhook with verif-hash"| Fn
+  FLW -->|"browser redirect to callback"| User
+  Fn -->|"SMTP over TLS"| SMTP

@@ -1,0 +1,76 @@
+sequenceDiagram
+  autonumber
+  actor C as Customer
+  participant B as Browser
+  participant A as placeOrderAction
+  participant O as order.service
+  participant P as payment.service
+  participant G as PaymentGateway
+  participant F as Flutterwave
+  participant CB as Callback route
+  participant WH as Webhook route
+  participant DB as PostgreSQL
+
+  C->>B: Choose address and click Place order
+  B->>A: POST FormData (addressId, notes)
+  A->>A: requireUser() and Zod checkoutSchema
+  A->>O: placeOrder(buyer, input)
+  O->>DB: Load cart lines, products, vendors and platform settings
+  O->>O: quoteCheckout() groups lines by vendor and<br/>computes shipping, commission and vendor net
+  O->>O: Refuse the order if the total exceeds ₦20,000,000
+  O->>DB: INSERT order PENDING_PAYMENT with address snapshot,<br/>one vendor_order per vendor AWAITING_PAYMENT,<br/>order_item snapshots and order_event rows
+  O->>DB: Re-check every product is ACTIVE and in stock
+  O->>DB: INSERT payment PENDING (unique txRef, amountKobo)
+  O->>G: initializePayment(txRef, amount, redirect_url)
+  G->>F: POST /v3/payments
+  F-->>G: Hosted checkout link
+  G-->>O: checkoutUrl
+  O->>DB: UPDATE payment SET checkoutUrl
+  O-->>A: orderId and checkoutUrl
+  A-->>B: redirect(checkoutUrl)
+  B->>F: Open hosted checkout page
+  C->>F: Pay by card, bank transfer or USSD
+
+  par Browser redirect path
+    F-->>B: Redirect to callback with status, tx_ref, transaction_id
+    B->>CB: GET /api/payments/flutterwave/callback
+    CB->>P: confirmPayment(txRef, transactionId)
+  and Webhook path
+    F->>WH: POST charge.completed with verif-hash header
+    WH->>WH: isValidWebhookSignature() constant-time, else HTTP 401
+    WH->>P: confirmPayment(data.tx_ref, data.id)
+  end
+
+  Note over P,DB: Each path executes the steps below independently
+  P->>G: verifyTransaction(transactionId)
+  G->>F: GET /v3/transactions/:id/verify
+  F-->>G: status, tx_ref, amount, currency
+  G-->>P: Verified transaction
+  P->>P: Check tx_ref matches, status, currency NGN,<br/>amount at least the expected amount
+
+  alt Not successful, or amount or currency mismatch
+    P->>DB: UPDATE payment FAILED and order PAYMENT_FAILED (conditional)
+  else Verified successful
+    critical One database transaction (fulfilPaidOrder)
+      P->>DB: UPDATE payment SET SUCCESSFUL WHERE id matches AND status is not SUCCESSFUL
+      alt 0 rows updated, another call already confirmed it
+        P->>P: Return already_paid (idempotent no-op)
+      else 1 row updated, this call performs fulfilment
+        loop Each vendor_order of the order
+          P->>DB: UPDATE product SET stockQty = stockQty - qty WHERE stockQty is at least qty
+          alt All items reserved
+            P->>DB: vendor_order PROCESSING, order_event,<br/>ledger SALE_CREDIT (+) and COMMISSION (-) held
+          else Some item short
+            P->>DB: Restore reserved stock, vendor_order CANCELLED, refundRequired
+          end
+        end
+        P->>DB: order PAID (derived) and paidAt, remove purchased cart items,<br/>notify customer, vendors, and admins if refunds are needed
+      end
+    end
+    P--)C: Order confirmation email via SMTP (asynchronous)
+  end
+
+  CB->>CB: refreshProductCache() marks the product cache stale
+  CB-->>B: Redirect to /checkout/result?status=paid
+  WH->>WH: refreshProductCache()
+  WH-->>F: HTTP 200 received

@@ -1,0 +1,52 @@
+flowchart LR
+  Guest["«actor»<br/>Guest"]
+  Customer["«actor»<br/>Customer"]
+
+  subgraph VM["Agatesedge: customer use cases"]
+    direction TB
+    C1(["Browse categories and home rails"])
+    C2(["Search products by keyword"])
+    C3(["Filter, sort and paginate results"])
+    C4(["View product details, specs and reviews"])
+    C5(["View vendor storefront"])
+    C6(["Register and sign in"])
+    C7(["Manage cart"])
+    C8(["Manage wishlist"])
+    C9(["Manage address book"])
+    C10(["Check out multi-vendor order"])
+    C11(["Pay online"])
+    C12(["Retry payment or cancel unpaid order"])
+    C13(["Track shipments"])
+    C14(["Confirm delivery"])
+    C15(["Review delivered item"])
+    C16(["Read notifications"])
+    C17(["Update profile"])
+    C18(["Choose light, dark or system theme"])
+  end
+
+  FLW["«external system»<br/>Flutterwave"]
+
+  Guest --- C1
+  Guest --- C2
+  Guest --- C3
+  Guest --- C4
+  Guest --- C5
+  Guest --- C6
+  Customer --- C1
+  Customer --- C4
+  Customer --- C7
+  Customer --- C8
+  Customer --- C9
+  Customer --- C10
+  Customer --- C12
+  Customer --- C13
+  Customer --- C14
+  Customer --- C15
+  Customer --- C16
+  Customer --- C17
+  Guest --- C18
+  Customer --- C18
+  C10 -.->|«include»| C11
+  C12 -.->|«extend»| C11
+  C3 -.->|«extend»| C2
+  C11 --- FLW
