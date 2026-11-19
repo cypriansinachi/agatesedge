@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <linearGradient id="g" gradientTransform="rotate(80 .5 .5)">
+      <stop offset="0" stop-color="#713f12"/><stop offset="1" stop-color="#eab308"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#g)"/>
+  <circle cx="560" cy="180" r="180" fill="#fff" opacity=".06"/>
+  <circle cx="120" cy="700" r="220" fill="#fff" opacity=".05"/>
+  <g color="#fef08a" transform="translate(0 -20)"><rect x="260" y="250" width="260" height="170" rx="22" fill="none" stroke="currentColor" stroke-width="16"/><rect x="520" y="300" width="26" height="70" rx="8" fill="currentColor"/><path d="M405 275l-55 75h50l-15 60 60-85h-50z" fill="currentColor"/></g>
+  <text x="400" y="640" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#fff">Anker PowerCore 26800mAh</text>
+  <text x="400" y="692" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#fff">Power Bank</text>
+</svg>

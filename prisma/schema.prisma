@@ -1,0 +1,573 @@
+// Agatesedge — Integrated E-Commerce Marketplace & Vendor Management System
+// All monetary values are stored as integer kobo (1 NGN = 100 kobo) to avoid
+// floating-point rounding errors. Percentages are stored as basis points
+// (1% = 100 bps).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================================
+// Authentication (managed by Better Auth + admin plugin)
+// ============================================================================
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  role          String?   @default("customer") // customer | vendor | admin
+  banned        Boolean?  @default(false)
+  banReason     String?
+  banExpires    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
+  vendorProfile VendorProfile?
+  addresses     Address[]
+  cart          Cart?
+  wishlist      WishlistItem[]
+  orders        Order[]
+  reviews       Review[]
+  notifications Notification[]
+  auditLogs     AuditLog[]
+
+  @@map("user")
+}
+
+model Session {
+  id             String   @id
+  expiresAt      DateTime
+  token          String   @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  ipAddress      String?
+  userAgent      String?
+  userId         String
+  impersonatedBy String?
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ============================================================================
+// Vendors
+// ============================================================================
+
+enum VendorStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+model VendorProfile {
+  id            String       @id @default(cuid())
+  userId        String       @unique
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storeName     String
+  slug          String       @unique
+  description   String?
+  logoUrl       String?
+  phone         String
+  businessEmail String
+  address       String
+  city          String
+  state         String
+  businessRegNo String? // CAC registration number (optional)
+  bankCode      String
+  bankName      String
+  accountNumber String
+  accountName   String
+  status        VendorStatus @default(PENDING)
+  statusReason  String? // reason for rejection / suspension
+  commissionBps Int? // per-vendor override of the platform commission
+  approvedAt    DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  products      Product[]
+  vendorOrders  VendorOrder[]
+  ledgerEntries LedgerEntry[]
+  payouts       Payout[]
+
+  @@index([status])
+  @@map("vendor_profile")
+}
+
+// ============================================================================
+// Catalog
+// ============================================================================
+
+enum ProductStatus {
+  DRAFT
+  PENDING_REVIEW
+  ACTIVE
+  REJECTED
+  ARCHIVED
+}
+
+enum ProductCondition {
+  NEW
+  REFURBISHED
+  USED
+}
+
+model Category {
+  id           String     @id @default(cuid())
+  name         String
+  slug         String     @unique
+  description  String?
+  icon         String? // lucide icon name used in the storefront
+  parentId     String?
+  parent       Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children     Category[] @relation("CategoryTree")
+  // Spec fields vendors fill for products in this category, e.g.
+  // [{ "key": "ram", "label": "RAM", "type": "select", "options": ["4GB","8GB"] }]
+  specTemplate Json?
+  sortOrder    Int        @default(0)
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  products Product[]
+
+  @@index([parentId])
+  @@map("category")
+}
+
+model Brand {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  slug      String    @unique
+  logoUrl   String?
+  createdAt DateTime  @default(now())
+  products  Product[]
+
+  @@map("brand")
+}
+
+model Product {
+  id                String           @id @default(cuid())
+  vendorId          String
+  vendor            VendorProfile    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  categoryId        String
+  category          Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brandId           String?
+  brand             Brand?           @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  name              String
+  slug              String           @unique
+  shortDescription  String?
+  description       String
+  priceKobo         Int
+  compareAtKobo     Int? // original price, shown struck-through when higher than price
+  stockQty          Int              @default(0)
+  lowStockThreshold Int              @default(5)
+  sku               String?
+  condition         ProductCondition @default(NEW)
+  warrantyMonths    Int              @default(0)
+  specs             Json             @default("{}")
+  status            ProductStatus    @default(PENDING_REVIEW)
+  statusReason      String?
+  isFeatured        Boolean          @default(false)
+  ratingAvg         Float            @default(0)
+  ratingCount       Int              @default(0)
+  soldCount         Int              @default(0)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  images     ProductImage[]
+  cartItems  CartItem[]
+  wishlist   WishlistItem[]
+  orderItems OrderItem[]
+  reviews    Review[]
+
+  @@unique([vendorId, sku])
+  @@index([status, categoryId])
+  @@index([vendorId, status])
+  @@index([brandId])
+  @@map("product")
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String?
+  sortOrder Int     @default(0)
+
+  @@index([productId])
+  @@map("product_image")
+}
+
+// ============================================================================
+// Customer shopping
+// ============================================================================
+
+model Address {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName   String
+  phone      String
+  line1      String
+  line2      String?
+  city       String
+  state      String
+  postalCode String?
+  country    String   @default("Nigeria")
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId])
+  @@map("address")
+}
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String     @unique
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+  updatedAt DateTime   @updatedAt
+
+  @@map("cart")
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Int
+  addedAt   DateTime @default(now())
+
+  @@unique([cartId, productId])
+  @@map("cart_item")
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@map("wishlist_item")
+}
+
+model Review {
+  id          String    @id @default(cuid())
+  productId   String
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderItemId String    @unique // one review per purchased line item
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  rating      Int // 1..5
+  title       String?
+  comment     String
+  isHidden    Boolean   @default(false) // moderated by admin
+  vendorReply String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([productId, isHidden])
+  @@map("review")
+}
+
+// ============================================================================
+// Orders
+// ============================================================================
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  COMPLETED
+  PAYMENT_FAILED
+  CANCELLED
+}
+
+enum VendorOrderStatus {
+  AWAITING_PAYMENT
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+// A customer checkout. Split into one VendorOrder (shipment) per vendor.
+model Order {
+  id              String      @id @default(cuid())
+  orderNumber     String      @unique
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  status          OrderStatus @default(PENDING_PAYMENT)
+  subtotalKobo    Int
+  shippingKobo    Int
+  totalKobo       Int
+  shippingAddress Json // snapshot of the Address at checkout time
+  contactEmail    String
+  contactPhone    String
+  notes           String?
+  paidAt          DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  vendorOrders VendorOrder[]
+  payments     Payment[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@map("order")
+}
+
+model VendorOrder {
+  id             String            @id @default(cuid())
+  orderId        String
+  order          Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  vendorId       String
+  vendor         VendorProfile     @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  status         VendorOrderStatus @default(AWAITING_PAYMENT)
+  subtotalKobo   Int
+  shippingKobo   Int
+  commissionBps  Int
+  commissionKobo Int
+  vendorNetKobo  Int // subtotal + shipping - commission
+  carrier        String?
+  trackingNumber String?
+  cancelReason   String?
+  refundRequired Boolean           @default(false)
+  shippedAt      DateTime?
+  deliveredAt    DateTime?
+  cancelledAt    DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  items         OrderItem[]
+  events        OrderEvent[]
+  ledgerEntries LedgerEntry[]
+
+  @@index([vendorId, status])
+  @@index([orderId])
+  @@map("vendor_order")
+}
+
+model OrderItem {
+  id            String      @id @default(cuid())
+  vendorOrderId String
+  vendorOrder   VendorOrder @relation(fields: [vendorOrderId], references: [id], onDelete: Cascade)
+  productId     String?
+  product       Product?    @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName   String // snapshot
+  productImage  String? // snapshot
+  unitPriceKobo Int // snapshot
+  quantity      Int
+  lineTotalKobo Int
+  review        Review?
+
+  @@index([vendorOrderId])
+  @@index([productId])
+  @@map("order_item")
+}
+
+// Timeline of status changes for a vendor shipment (powers order tracking).
+model OrderEvent {
+  id            String            @id @default(cuid())
+  vendorOrderId String
+  vendorOrder   VendorOrder       @relation(fields: [vendorOrderId], references: [id], onDelete: Cascade)
+  status        VendorOrderStatus
+  note          String?
+  actorId       String?
+  createdAt     DateTime          @default(now())
+
+  @@index([vendorOrderId, createdAt])
+  @@map("order_event")
+}
+
+// ============================================================================
+// Payments, vendor ledger & payouts
+// ============================================================================
+
+enum PaymentStatus {
+  PENDING
+  SUCCESSFUL
+  FAILED
+}
+
+model Payment {
+  id           String        @id @default(cuid())
+  orderId      String
+  order        Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider     String        @default("flutterwave") // flutterwave | simulated
+  txRef        String        @unique
+  providerTxId String?
+  amountKobo   Int
+  currency     String        @default("NGN")
+  status       PaymentStatus @default(PENDING)
+  checkoutUrl  String?
+  rawResponse  Json?
+  verifiedAt   DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([orderId])
+  @@map("payment")
+}
+
+enum LedgerEntryType {
+  SALE_CREDIT // + vendor's gross for a paid vendor order (subtotal + shipping)
+  COMMISSION // - platform commission on that vendor order
+  REVERSAL // reverses sale credit/commission when a vendor order is cancelled
+  PAYOUT_DEBIT // - funds reserved/withdrawn by a payout request
+  PAYOUT_REVERSAL // + returns funds of a rejected/failed payout
+  ADJUSTMENT // manual admin adjustment
+}
+
+// Double-entry-style vendor wallet. Balance = SUM(amountKobo).
+// Funds are "available" once availableAt <= now; null means still on hold
+// (e.g. the shipment has not been delivered yet).
+model LedgerEntry {
+  id            String          @id @default(cuid())
+  vendorId      String
+  vendor        VendorProfile   @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  vendorOrderId String?
+  vendorOrder   VendorOrder?    @relation(fields: [vendorOrderId], references: [id], onDelete: SetNull)
+  payoutId      String?
+  payout        Payout?         @relation(fields: [payoutId], references: [id], onDelete: SetNull)
+  type          LedgerEntryType
+  amountKobo    Int // signed
+  description   String
+  availableAt   DateTime?
+  createdAt     DateTime        @default(now())
+
+  @@index([vendorId, createdAt])
+  @@index([vendorOrderId])
+  @@map("ledger_entry")
+}
+
+enum PayoutStatus {
+  REQUESTED
+  PROCESSING
+  PAID
+  REJECTED
+  FAILED
+}
+
+model Payout {
+  id                 String        @id @default(cuid())
+  vendorId           String
+  vendor             VendorProfile @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  amountKobo         Int
+  status             PayoutStatus  @default(REQUESTED)
+  reference          String        @unique
+  bankCode           String
+  bankName           String
+  accountNumber      String
+  accountName        String
+  providerTransferId String?
+  method             String? // flutterwave_transfer | manual
+  note               String?
+  processedById      String?
+  requestedAt        DateTime      @default(now())
+  processedAt        DateTime?
+
+  ledgerEntries LedgerEntry[]
+
+  @@index([vendorId, status])
+  @@index([status])
+  @@map("payout")
+}
+
+// ============================================================================
+// Platform
+// ============================================================================
+
+// Singleton row (id = "default").
+model PlatformSetting {
+  id                  String   @id @default("default")
+  commissionBps       Int      @default(1000) // 10%
+  holdDays            Int      @default(3) // days after delivery before funds are withdrawable
+  shippingFeeKobo     Int      @default(250000) // flat fee per vendor shipment (NGN 2,500)
+  freeShippingMinKobo Int? // vendor subtotal above which shipping is free
+  minPayoutKobo       Int      @default(500000) // NGN 5,000
+  autoApproveProducts Boolean  @default(false)
+  updatedAt           DateTime @updatedAt
+
+  @@map("platform_setting")
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  body      String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@map("notification")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String // e.g. vendor.approve, product.reject, payout.approve
+  entityType String
+  entityId   String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_log")
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <linearGradient id="g" gradientTransform="rotate(45 .5 .5)">
+      <stop offset="0" stop-color="#1e1b4b"/><stop offset="1" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#g)"/>
+  <circle cx="620" cy="140" r="180" fill="#fff" opacity=".06"/>
+  <circle cx="120" cy="700" r="220" fill="#fff" opacity=".05"/>
+  <g color="#bae6fd" transform="translate(0 -20)"><rect x="240" y="330" width="320" height="110" rx="20" fill="none" stroke="currentColor" stroke-width="16"/><path d="M300 330v-110M500 330v-110" stroke="currentColor" stroke-width="14" stroke-linecap="round"/><circle cx="300" cy="385" r="12" fill="currentColor"/><circle cx="345" cy="385" r="12" fill="currentColor"/><path d="M420 385h100" stroke="currentColor" stroke-width="12" stroke-linecap="round"/><path d="M345 250a80 80 0 0 1 110 0M370 280a40 40 0 0 1 60 0" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/></g>
+  <text x="400" y="640" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#fff">Cat6 UTP Ethernet Cable</text>
+  <text x="400" y="692" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#fff">Box (305m, Pure Copper)</text>
+</svg>

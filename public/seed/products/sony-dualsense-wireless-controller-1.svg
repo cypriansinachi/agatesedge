@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <linearGradient id="g" gradientTransform="rotate(45 .5 .5)">
+      <stop offset="0" stop-color="#14532d"/><stop offset="1" stop-color="#22c55e"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#g)"/>
+  <circle cx="620" cy="140" r="180" fill="#fff" opacity=".06"/>
+  <circle cx="120" cy="700" r="220" fill="#fff" opacity=".05"/>
+  <g color="#bbf7d0" transform="translate(0 -20)"><path d="M290 280h220a80 80 0 0 1 78 98l-22 92a40 40 0 0 1-70 14l-36-44H340l-36 44a40 40 0 0 1-70-14l-22-92a80 80 0 0 1 78-98z" fill="none" stroke="currentColor" stroke-width="16"/><path d="M320 350h60M350 320v60" stroke="currentColor" stroke-width="14" stroke-linecap="round"/><circle cx="460" cy="335" r="12" fill="currentColor"/><circle cx="495" cy="370" r="12" fill="currentColor"/></g>
+  <text x="400" y="640" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#fff">Sony DualSense Wireless</text>
+  <text x="400" y="692" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#fff">Controller</text>
+</svg>

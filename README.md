@@ -1,6 +1,8 @@
-# VoltMart — Integrated E-Commerce Marketplace & Vendor Management System
+# Agatesedge — Integrated E-Commerce Marketplace & Vendor Management System
 
-VoltMart is a web-based, multi-vendor electronics marketplace built for the Nigerian market. Customers buy from many verified vendors in **one cart and one payment**; vendors manage their store, inventory, orders, earnings and payouts; administrators govern vendors, the catalogue, commissions, refunds and payouts.
+<p align="center"><img src="public/brand/agatesedge-logo.png" alt="Agatesedge — Electrical & Construction Engineering" width="260"></p>
+
+Agatesedge is a web-based, multi-vendor marketplace for **electrical supplies, computer networking, phones, laptops, solar and accessories**, built for the Nigerian market by Agatesedge Electrical & Construction Engineering. Customers buy from many verified vendors in **one cart and one payment**; vendors manage their store, inventory, orders, earnings and payouts; administrators govern vendors, the catalogue, commissions, refunds and payouts.
 
 > Final-year project: *Design and Implementation of an Integrated Web-Based E-Commerce Marketplace and Vendor Management System*. Design documentation (requirements, architecture, ERD, UML, testing, user manual, deployment) lives in [`docs/`](docs/README.md).
 
@@ -37,7 +39,7 @@ cp .env.example .env            # then set BETTER_AUTH_SECRET (openssl rand -bas
 docker compose up -d            # PostgreSQL on :5433, Mailpit on :8025
 pnpm install                    # also generates the Prisma client
 pnpm db:migrate                 # apply migrations
-pnpm db:seed                    # demo data: 5 vendors, 70 products, 32 orders, reviews, payouts
+pnpm db:seed                    # demo data: 7 vendors, 105 products, 32 orders, reviews, payouts
 pnpm dev                        # http://localhost:3000
 ```
 
@@ -47,6 +49,7 @@ pnpm dev                        # http://localhost:3000
 |---|---|
 | `customer@demo.test` | Customer (also `tunde@`, `aisha@`, `emeka@`, `funke@`, `ibrahim@demo.test`) |
 | `vendor1@demo.test` | Vendor — Gadget Hub Lagos (`vendor2`–`vendor4` own the other stores) |
+| `vendor6@demo.test` / `vendor7@demo.test` | Vendors — Sparkline Electricals (electrical) and NetCore Networks (networking) |
 | `vendor5@demo.test` | Pending vendor application (approve it as admin) |
 | `admin@demo.test` | Administrator |
 
@@ -56,6 +59,19 @@ Emails (order confirmations, shipping updates, payouts) are captured by Mailpit 
 
 - **Simulated (default in `.env`)** — `PAYMENTS_SIMULATED="true"` replaces Flutterwave's hosted page with a local test screen (`/checkout/simulate`) that redirects to the same callback, so verification, fulfilment and the vendor ledger run exactly as in production.
 - **Flutterwave test mode** — set `PAYMENTS_SIMULATED="false"` and add your **test** secret key (`FLW_SECRET_KEY`) plus a secret hash of your choice (`FLW_SECRET_HASH`, also entered in the Flutterwave dashboard webhook settings). Point the webhook to `https://<your-tunnel>/api/webhooks/flutterwave` (e.g. `cloudflared tunnel --url http://localhost:3000`). Pay with Flutterwave's official test cards. Simulated payments can never be confirmed once the simulator is switched off. See [`docs/07-deployment.md`](docs/07-deployment.md).
+
+## Deploying to Vercel (Neon Postgres + Vercel Blob)
+
+The app, its API and its database all run on Vercel; the build is configured in `vercel.json`.
+
+1. Import the GitHub repository at <https://vercel.com/new> (framework: Next.js, detected automatically).
+2. **Storage → Create Database → Neon** (region: AWS Europe West 2 / London, to match the `lhr1` functions). This adds `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
+3. **Storage → Create → Blob** and connect it. This adds `BLOB_READ_WRITE_TOKEN` for product images.
+4. **Settings → Environment Variables**: `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `PAYMENTS_SIMULATED` (`true` for a demo, `false` with real Flutterwave keys: `FLW_SECRET_KEY`, `FLW_SECRET_HASH`). Optional: `APP_URL` for a custom domain, `SMTP_*` for email.
+5. Deploy. Each build runs `prisma migrate deploy` → `prisma/bootstrap.ts` (creates missing settings, categories, brands and the first admin; never touches existing data) → `next build`.
+6. Open `https://<your-app>/api/health`: `"database": "ok"` confirms the backend and database are connected. Then sign in with `ADMIN_EMAIL`.
+
+The live database starts clean (no demo data). Full guide and production checklist: [`docs/07-deployment.md`](docs/07-deployment.md#75-production-deployment-vercel--neon--vercel-blob).
 
 ## Limits and known gaps
 
@@ -69,7 +85,9 @@ Emails (order confirmations, shipping updates, payouts) are captured by Mailpit 
 |---|---|
 | `pnpm dev` / `pnpm build` / `pnpm start` | Run / build / serve the app |
 | `pnpm typecheck` / `pnpm lint` | Type checking (with route typegen) and ESLint |
-| `pnpm db:migrate` / `pnpm db:seed` / `pnpm db:reset` / `pnpm db:studio` | Database lifecycle |
+| `pnpm db:migrate` / `pnpm db:seed` / `pnpm db:reset` / `pnpm db:studio` | Database lifecycle (the demo seed refuses to run against a production or non-local database) |
+| `pnpm db:bootstrap` | Production-safe setup: settings, categories, brands and the first admin (`ADMIN_EMAIL` / `ADMIN_PASSWORD`) |
+| `pnpm vercel-build` | What Vercel runs: migrations → bootstrap → build |
 | `pnpm test:unit` | Unit tests (pure domain logic) |
 | `pnpm test:integration` | Service tests against the `voltmart_test` database |
 | `pnpm test:e2e` | Playwright browser tests (run `pnpm db:seed` first) |

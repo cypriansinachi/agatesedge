@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <linearGradient id="g" gradientTransform="rotate(45 .5 .5)">
+      <stop offset="0" stop-color="#3b0764"/><stop offset="1" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#g)"/>
+  <circle cx="620" cy="140" r="180" fill="#fff" opacity=".06"/>
+  <circle cx="120" cy="700" r="220" fill="#fff" opacity=".05"/>
+  <g color="#e9d5ff" transform="translate(0 -20)"><rect x="250" y="270" width="140" height="210" rx="22" fill="none" stroke="currentColor" stroke-width="16"/><rect x="430" y="230" width="120" height="120" rx="18" fill="none" stroke="currentColor" stroke-width="16"/><path d="M490 350v40a60 60 0 0 1-60 60h-40" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round"/><path d="M290 300h60" stroke="currentColor" stroke-width="10" stroke-linecap="round"/><path d="M470 270v20M510 270v20" stroke="currentColor" stroke-width="12" stroke-linecap="round"/></g>
+  <text x="400" y="640" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#fff">Kingston DataTraveler</text>
+  <text x="400" y="692" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#fff">Exodia 64GB USB 3.2</text>
+</svg>

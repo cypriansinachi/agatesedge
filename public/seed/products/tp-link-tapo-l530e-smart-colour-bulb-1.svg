@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <linearGradient id="g" gradientTransform="rotate(45 .5 .5)">
+      <stop offset="0" stop-color="#134e4a"/><stop offset="1" stop-color="#14b8a6"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#g)"/>
+  <circle cx="620" cy="140" r="180" fill="#fff" opacity=".06"/>
+  <circle cx="120" cy="700" r="220" fill="#fff" opacity=".05"/>
+  <g color="#99f6e4" transform="translate(0 -20)"><path d="M240 360l160-140 160 140" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path d="M280 330v160h240V330" fill="none" stroke="currentColor" stroke-width="16"/><path d="M360 420a56 56 0 0 1 80 0M335 395a92 92 0 0 1 130 0" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/><circle cx="400" cy="450" r="10" fill="currentColor"/></g>
+  <text x="400" y="640" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#fff">TP‑Link Tapo L530E Smart</text>
+  <text x="400" y="692" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#fff">Colour Bulb</text>
+</svg>
