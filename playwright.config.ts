@@ -19,13 +19,18 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "e2e", testIgnore: /screenshots\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
+    { name: "e2e", testIgnore: /(screenshots|fresh-install)\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
+    // Launch-day journey on an empty, bootstrapped database: run via scripts/e2e-fresh-install.sh
+    { name: "fresh", testMatch: /fresh-install\.spec\.ts/, timeout: 180_000, use: { ...devices["Desktop Chrome"] } },
     { name: "docs", testMatch: /screenshots\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
   ],
-  webServer: {
-    command: "pnpm dev",
-    url: "http://localhost:3000",
-    reuseExistingServer: true,
-    timeout: 120_000,
-  },
+  // Start the dev server only when testing the default local URL.
+  webServer: process.env.E2E_BASE_URL
+    ? undefined
+    : {
+        command: "pnpm dev",
+        url: "http://localhost:3000",
+        reuseExistingServer: true,
+        timeout: 120_000,
+      },
 });

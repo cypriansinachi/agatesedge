@@ -15,13 +15,13 @@ export function ProductCard({ product, morph = true }: { product: ProductCardDat
     <ProductImage
       src={image?.url}
       alt={image?.alt ?? product.name}
-      className="rounded-none transition-transform duration-500 ease-out group-hover:scale-105"
+      className="rounded-none"
     />
   );
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group bg-card flex flex-col overflow-hidden rounded-xl border transition duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/5"
+      className="group bg-card hover:border-foreground/25 flex flex-col overflow-hidden rounded-lg border transition-colors"
     >
       <div className="relative overflow-hidden">
         {morph ? (
@@ -42,7 +42,7 @@ export function ProductCard({ product, morph = true }: { product: ProductCardDat
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-3">
         {product.brand && <p className="text-muted-foreground text-xs">{product.brand.name}</p>}
-        <h3 className="group-hover:text-primary line-clamp-2 text-sm leading-snug font-medium">{product.name}</h3>
+        <h3 className="line-clamp-2 text-sm leading-snug font-medium underline-offset-2 group-hover:underline">{product.name}</h3>
         {product.ratingCount > 0 && <RatingStars value={product.ratingAvg} count={product.ratingCount} />}
         <div className="mt-auto pt-1">
           <Price priceKobo={product.priceKobo} compareAtKobo={product.compareAtKobo} size="sm" />
@@ -55,7 +55,7 @@ export function ProductCard({ product, morph = true }: { product: ProductCardDat
 
 export function ProductGrid({ products, noMorphIds }: { products: ProductCardData[]; noMorphIds?: Set<string> }) {
   return (
-    <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
       {products.map((p) => (
         <ProductCard key={p.id} product={p} morph={!noMorphIds?.has(p.id)} />
       ))}
@@ -67,7 +67,7 @@ export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="overflow-hidden rounded-xl border">
+        <div key={i} className="overflow-hidden rounded-lg border">
           <div className="skeleton-shimmer aspect-square" />
           <div className="space-y-2 p-3">
             <div className="skeleton-shimmer h-3 w-1/3 rounded" />

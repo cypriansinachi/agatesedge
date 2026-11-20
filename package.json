@@ -24,8 +24,9 @@
     "test:e2e": "playwright test --project=e2e",
     "docs:diagrams": "node scripts/render-diagrams.mjs",
     "docs:screenshots": "playwright test --project=docs",
-    "vercel-build": "prisma migrate deploy && tsx prisma/bootstrap.ts && next build",
-    "db:bootstrap": "tsx prisma/bootstrap.ts"
+    "vercel-build": "tsx scripts/check-deploy-env.ts && prisma migrate deploy && tsx prisma/bootstrap.ts && next build",
+    "db:bootstrap": "tsx prisma/bootstrap.ts",
+    "test:e2e:fresh": "bash scripts/e2e-fresh-install.sh"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

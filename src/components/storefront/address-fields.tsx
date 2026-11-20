@@ -20,24 +20,24 @@ export interface AddressDefaults {
 export function AddressFields({ defaults = {} }: { defaults?: AddressDefaults }) {
   const p = defaults.id ? `${defaults.id}-` : "new-";
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {defaults.id && <input type="hidden" name="addressId" value={defaults.id} />}
-      <FormField name="fullName" label="Full name" required>
+      <FormField name="fullName" htmlFor={`${p}fullName`} label="Full name" required>
         <Input id={`${p}fullName`} name="fullName" defaultValue={defaults.fullName} required />
       </FormField>
-      <FormField name="phone" label="Phone number" required>
+      <FormField name="phone" htmlFor={`${p}phone`} label="Phone number" required>
         <Input id={`${p}phone`} name="phone" type="tel" placeholder="0803 123 4567" defaultValue={defaults.phone} required />
       </FormField>
-      <FormField name="line1" label="Street address" className="sm:col-span-2" required>
+      <FormField name="line1" htmlFor={`${p}line1`} label="Street address" className="sm:col-span-2" required>
         <Input id={`${p}line1`} name="line1" defaultValue={defaults.line1} required />
       </FormField>
-      <FormField name="line2" label="Apartment, landmark (optional)" className="sm:col-span-2">
+      <FormField name="line2" htmlFor={`${p}line2`} label="Apartment, landmark (optional)" className="sm:col-span-2">
         <Input id={`${p}line2`} name="line2" defaultValue={defaults.line2 ?? ""} />
       </FormField>
-      <FormField name="city" label="City / Town" required>
+      <FormField name="city" htmlFor={`${p}city`} label="City / Town" required>
         <Input id={`${p}city`} name="city" defaultValue={defaults.city} required />
       </FormField>
-      <FormField name="state" label="State" required>
+      <FormField name="state" htmlFor={`${p}state`} label="State" required>
         <NativeSelect id={`${p}state`} name="state" defaultValue={defaults.state ?? ""} required>
           <option value="" disabled>
             Select state
@@ -49,7 +49,7 @@ export function AddressFields({ defaults = {} }: { defaults?: AddressDefaults })
           ))}
         </NativeSelect>
       </FormField>
-      <FormField name="postalCode" label="Postal code (optional)">
+      <FormField name="postalCode" htmlFor={`${p}postalCode`} label="Postal code (optional)">
         <Input id={`${p}postalCode`} name="postalCode" defaultValue={defaults.postalCode ?? ""} />
       </FormField>
       <Label className="flex items-center gap-2 self-end pb-2 font-normal">

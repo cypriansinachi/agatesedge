@@ -51,7 +51,7 @@ async function CategoriesContent() {
             action={saveCategoryAction}
             contentClassName="sm:max-w-2xl"
             title="New category"
-            description="Sub-categories inherit nothing automatically — give each its own spec template."
+            description="Sub-categories do not inherit specification templates, so give each one its own."
             submitLabel="Create category"
             trigger={
               <>
@@ -175,7 +175,7 @@ async function CategoriesContent() {
                             title={
                               children.length
                                 ? "Move or delete its sub-categories first"
-                                : "Has products — deactivate it instead"
+                                : "Has products. Deactivate it instead."
                             }
                           >
                             <Trash2 className="size-3.5" />

@@ -89,7 +89,7 @@ Seeded platform settings: commission 10 %, hold period 3 days, shipping ₦2,500
 | `tests/e2e/customer-purchase.spec.ts` | Sign-in prompt, multi-vendor checkout and payment, payment retry | 3 |
 | `tests/e2e/vendor-fulfilment.spec.ts` | Ship and deliver, list a product with an image, inventory edit | 3 |
 
-The identifiers used in §5.6 group closely related test functions into scenarios: **UT-01 – UT-22** (unit), **IT-01 – IT-36** (integration) and **E2E-01 – E2E-17** (end-to-end). The table tools, CSV export and theme (FR-49 – FR-51) are covered both by end-to-end tests E2E-15 – E2E-17 and by manual test cases TC-71 – TC-73; motion and reduced-motion behaviour (NFR-21) is verified manually (TC-74).
+The identifiers used in §5.6 group closely related test functions into scenarios: **UT-01 – UT-22** (unit), **IT-01 – IT-37** (integration), **E2E-01 – E2E-17** (end-to-end) and **FI-01 – FI-09** (fresh-install launch journey, §5.6.5). The table tools, CSV export and theme (FR-49 – FR-51) are covered both by end-to-end tests E2E-15 – E2E-17 and by manual test cases TC-71 – TC-73; motion and reduced-motion behaviour (NFR-21) is verified manually (TC-74).
 
 ---
 
@@ -104,7 +104,7 @@ Columns *Actual result* and *Status* are completed when the tests are executed. 
 | TC-01 | FR-01 | Register a customer account | Signed out; email not registered | 1. Open `/sign-up`.<br>2. Enter full name "Test Buyer", email ` buyer1@test.local ` (with surrounding spaces), password `Password123!` and the same confirmation.<br>3. Submit. | Account created with the trimmed, lower-cased email; the user is signed in and redirected to `/`; the header shows the account menu; role `customer`. | — | — |
 | TC-02 | FR-01 | Registration and sign-in validation | Signed out | 1. Sign up with non-matching passwords.<br>2. Sign up with a 7-character password.<br>3. Sign in as `customer@demo.test` with a wrong password. | 1. "Passwords do not match". 2. "Password must be at least 8 characters". 3. Sign-in error; no session created. | — | — |
 | TC-03 | FR-01 | Role-based landing page and sign-out | Seeded accounts | 1. Sign in as `vendor1@demo.test`.<br>2. Choose **Sign out** in the account menu; sign in as `admin@demo.test`.<br>3. Sign out; open `/account/orders`. | 1. Lands on `/vendor`. 2. Lands on `/admin`. 3. Redirected to `/sign-in?next=/account/orders`. | — | — |
-| TC-04 | FR-02 | Browse categories and home rails | — | 1. Open `/`.<br>2. Click the "Phones & Tablets" tile under **Shop by category**. | Home shows 9 category tiles and the **Featured picks**, **Deals & discounts**, **Best sellers** and **New arrivals** rails. The category page lists products from all its sub-categories. The pending "Samsung Galaxy Z Flip6 256GB" and the draft "Nikon Z50 Mirrorless Camera Kit" are not shown. | — | — |
+| TC-04 | FR-02 | Browse categories and home rails | — | 1. Open `/`.<br>2. Click the "Phones & Tablets" tile under **Shop by category**. | Home shows the category tiles and the **Featured products**, **Price drops**, **Best sellers** and **New in stock** rails. The category page lists products from all its sub-categories. The pending "Samsung Galaxy Z Flip6 256GB" and the draft "Nikon Z50 Mirrorless Camera Kit" are not shown. | — | — |
 | TC-05 | FR-03 | Keyword search | — | 1. Search "oraimo power".<br>2. Search "zzzzqq". | 1. Only products matching both words, with the count "… products for “oraimo power”". 2. "No products match your search". | — | — |
 | TC-06 | FR-04 | Filter and sort | — | 1. Open `/products`.<br>2. Tick brand Samsung, enter a maximum price of 500000, tick condition New and in-stock; apply.<br>3. Sort "Price: low to high". | URL contains the filter parameters (for example `brand=samsung&max=500000&condition=NEW&stock=1`); every result satisfies them, in ascending price order. **Clear** removes the filters. | — | — |
 | TC-07 | FR-04 | Pagination | — | 1. Open `/products`.<br>2. Go to page 2. | 24 products per page; page 2 shows different products; the total count is unchanged. | — | — |
@@ -155,7 +155,7 @@ Columns *Actual result* and *Status* are completed when the tests are executed. 
 | TC-42 | FR-30 | Approve a vendor application | `vendor5@demo.test` pending | In **Vendors** filter Pending, open Sound & Vision Store, **Approve** → **Approve vendor**. | "Vendor approved"; store `APPROVED`; role `vendor`; audit `vendor.approve`; notification and email; vendor5 can open `/vendor`. | — | — |
 | TC-43 | FR-30 | Reject, suspend and reinstate | Approved vendor2 with live products | 1. Reject an application with reason "bad".<br>2. **Suspend store** for vendor2 with a reason.<br>3. As a customer with a vendor2 item in the cart, open the cart and the store page.<br>4. **Reinstate store**. | 1. Reason must be at least 5 characters. 2. "Vendor suspended — their products are hidden". 3. Item flagged "This item is no longer available"; store not found; vendor2 is sent from `/vendor` to `/sell` ("Your store is suspended"). 4. Products visible again. Audit entries recorded. | — | — |
 | TC-44 | FR-30 | Commission override | — | 1. Set Gadget Hub Lagos **Custom commission (%)** to 5, **Save commission**.<br>2. Order a Gadget Hub Lagos item.<br>3. **Reset to platform default**. | 2. New shipment `commissionBps = 500`; earlier shipments unchanged. 3. "Using platform default commission". | — | — |
-| TC-45 | FR-31 | Product moderation and featuring | Pending "Samsung Galaxy Z Flip6 256GB" | 1. In **Products** (pending review) **Approve**.<br>2. Open another pending product, **Reject**, enter a reason, **Reject product**.<br>3. On a live product **Take down** with a reason.<br>4. **Feature** a live product.<br>5. Submit an approval for an archived product (action submitted directly). | 1. "Product approved and live". 2. "Product rejected"; reason shown to the vendor. 3. Removed from the storefront. 4. Appears in **Featured picks**. 5. Refused ("… product cannot be approved"). Audit entries recorded. | — | — |
+| TC-45 | FR-31 | Product moderation and featuring | Pending "Samsung Galaxy Z Flip6 256GB" | 1. In **Products** (pending review) **Approve**.<br>2. Open another pending product, **Reject**, enter a reason, **Reject product**.<br>3. On a live product **Take down** with a reason.<br>4. **Feature** a live product.<br>5. Submit an approval for an archived product (action submitted directly). | 1. "Product approved and live". 2. "Product rejected"; reason shown to the vendor. 3. Removed from the storefront. 4. Appears in **Featured products**. 5. Refused ("… product cannot be approved"). Audit entries recorded. | — | — |
 | TC-46 | FR-32 | Categories and brands | Signed in as admin | 1. **Create category** "Smart Watches" under "Phones & Tablets" with **Spec template (JSON)** `[{"key":"strap","label":"Strap","type":"text"}]`.<br>2. Save invalid JSON as the template.<br>3. Create a category under "Smart Watches".<br>4. Try to delete "Smartphones".<br>5. **Add brand** "Samsung". | 1. Saved; vendors see a "Strap" field. 2. Error describing the expected format. 3. "Categories can only be nested two levels deep". 4. Not deletable ("Cannot delete"). 5. "A brand with this name already exists". | — | — |
 | TC-47 | FR-33 | Cancel a shipment and record a refund | A processing shipment | 1. On the order page **Cancel shipment**, enter a reason, confirm.<br>2. Filter **Orders** by refunds required.<br>3. **Mark refund processed**. | 1. "Shipment cancelled"; vendor notified "Order cancelled by admin". 2. Order listed. 3. "Refund recorded"; timeline "Refund processed"; audit `order.refund`. | — | — |
 | TC-48 | FR-33 | Re-verify a pending payment | Flutterwave mode; a paid order whose redirect was closed, no webhook tunnel | **Re-verify** the pending payment. | Payment verified by reference; order `PAID` (or the reported status is shown). | — | — |
@@ -184,7 +184,7 @@ Columns *Actual result* and *Status* are completed when the tests are executed. 
 | TC-66 | FR-46 | Route protection by role | — | 1. Signed out, open `/vendor`.<br>2. As customer open `/admin` and `/vendor`.<br>3. As vendor1 open `/admin`.<br>4. As a suspended vendor open `/vendor`. | 1. `/sign-in?next=/vendor`. 2. "Access denied". 3. "Access denied". 4. Redirect to `/sell`. | — | — |
 | TC-67 | FR-46 | Ownership checks (insecure direct object reference) | Two customers, two vendors | 1. As vendor1 submit the ship form with a vendor2 `vendorOrderId` (developer tools).<br>2. As customer A open B's order URL.<br>3. As A submit delivery confirmation for B's shipment. | 1. "You are not allowed to perform this action". 2. Not found. 3. Refused. | — | — |
 | TC-68 | FR-47 | Payment simulator and lock-out | `PAYMENTS_SIMULATED=true` | 1. **Pay ₦…**.<br>2. On "Simulated payment gateway" use **Pay now (successful)** (other orders: **Simulate failed payment**, **Cancel and return to store**).<br>3. Leave an order awaiting a simulated payment, restart with `PAYMENTS_SIMULATED=false`, open the simulator's success link again. | 1. `/checkout/simulate`. 2. "Payment successful!", "Payment failed", "Payment cancelled". 3. Not confirmed; the order stays unpaid. | — | — |
-| TC-69 | FR-48 | Image storage drivers | — | Upload a product image with `STORAGE_DRIVER=local`, then with `cloudinary`. | Stored at `public/uploads/products/<uuid>.<ext>`, then at `https://res.cloudinary.com/...`; displayed in both cases. | — | — |
+| TC-69 | FR-48 | Image storage drivers | — | Upload a product image with `STORAGE_DRIVER=local`, then with `cloudinary`. | Stored at `uploads/products/<uuid>.<ext>` and served from `/media/products/<uuid>.<ext>`, then at `https://res.cloudinary.com/...`; displayed in both cases. | — | — |
 | TC-70 | FR-10, FR-26 | Single-amount limit | Seeded settings | 1. Order 10 × a ₦2,500,000 product and click **Pay ₦…**.<br>2. As a vendor request a payout above ₦20,000,000.<br>3. As admin enter 25000000 as **Minimum payout**. | 1. "Orders are limited to ₦20,000,000. Please split your purchase into smaller orders."; no order created. 2. Refused ("… cannot exceed ₦20,000,000"). 3. Validation error. | — | — |
 
 ### 5.4.5 Interface features: tables, export, theme and motion
@@ -193,7 +193,7 @@ Columns *Actual result* and *Status* are completed when the tests are executed. 
 |---|---|---|---|---|---|---|---|
 | TC-71 | FR-49 | Sort, filter, search and page size | Signed in as admin | 1. In **Orders** choose **Status** "Paid".<br>2. Click the **Total** column header twice.<br>3. Type part of an order number in the search box.<br>4. Choose 10 in **Rows per page**; go to page 2.<br>5. Copy the URL into a new tab.<br>6. Edit the URL to `sort=password`. | 1. Only paid orders. 2. Ascending, then descending (arrow icon; `aria-sort`); a third click restores the default order. 3. The list updates as you type (about 0.3 s after typing stops). 4. 10 rows, numbered pagination. 5. The same view is reproduced. 6. The unknown sort key is ignored (default order). The same tools work on the vendor tables (products, inventory, orders, earnings, payouts, reviews) and the admin tables (vendors, products, orders, payouts, users, reviews, audit log). | — | — |
 | TC-72 | FR-50 | CSV export | vendor1 and admin accounts | 1. As admin, in a filtered and sorted **Orders** view click **Export CSV**.<br>2. Open the file in a spreadsheet.<br>3. As vendor1 export **Orders**; then open `/api/export/admin-orders`.<br>4. Signed out, open `/api/export/vendor-orders`.<br>5. Give a product the name `=HYPERLINK("x")` and export products. | 1. `voltmart-admin-orders-<date>.csv` downloads with the same filter and sort as the screen (at most 5,000 rows). 2. Naira sign and names display correctly (UTF-8 with BOM). 3. Only vendor1's own orders; the admin export returns HTTP 403. 4. HTTP 401. 5. The cell starts with an apostrophe and is shown as text, not executed as a formula. | — | — |
-| TC-73 | FR-51 | Light, dark and system theme | Any page | 1. Set the operating system to dark mode and open Agatesedge in a fresh browser profile.<br>2. Use the theme menu (**Change theme**) in the header and choose **Light**; reload.<br>3. Choose **System**.<br>4. Repeat in the Vendor Center top bar and on the sign-in page. | 1. Agatesedge opens in the dark theme (follows the OS). 2. Light theme, kept after reload (stored in the browser). 3. Follows the OS again. 4. Same behaviour; status badges and charts remain legible in both themes. | — | — |
+| TC-73 | FR-51 | Light, dark and system theme | Any page | 1. Set the operating system to dark mode and open Agatesedge in a fresh browser profile.<br>2. Use the theme menu (**Change theme**) in the header and choose **Dark**; reload.<br>3. Choose **System**.<br>4. Repeat in the Vendor Center top bar and on the sign-in page. | 1. Agatesedge opens in the light theme (the default). 2. Dark theme, kept after reload (stored in the browser). 3. Follows the OS (dark). 4. Same behaviour; status badges and charts remain legible in both themes. | — | — |
 | TC-74 | NFR-21 | Motion and reduced motion | — | 1. Open the home page and a product page from a product card.<br>2. Enable the operating system's "reduce motion" setting and repeat. | 1. Cards fade up in sequence; the product image morphs from the card into the product page; skeletons shimmer while loading. 2. No entrance animations, image morph or shimmer; content appears immediately. | — | — |
 
 ### 5.4.6 Requirement coverage summary
@@ -230,7 +230,7 @@ Columns *Actual result* and *Status* are completed when the tests are executed. 
 | FR-28 | TC-40 | — |
 | FR-29 | TC-41 | E2E-08 |
 | FR-30 | TC-42 – TC-44 | IT-31, E2E-05 |
-| FR-31 | TC-45 | IT-36, E2E-06 |
+| FR-31 | TC-45 | IT-36, E2E-06, FI-04 |
 | FR-32 | TC-46 | UT-17 |
 | FR-33 | TC-47, TC-48 | IT-08, IT-22, IT-23 |
 | FR-34 | TC-49 – TC-51 | IT-27, IT-28, E2E-07 |
@@ -288,14 +288,17 @@ Requirements without automated tests (catalogue filters, storefront pages, wishl
 
 ### 5.6.1 Summary
 
-Executed on 13–14 November 2026 on the development machine (macOS, Node.js 22, PostgreSQL 16 in Docker), with `PAYMENTS_SIMULATED=true`.
+Final run on 20 November 2026 on the development machine (macOS, Node.js 22, PostgreSQL 16 in Docker), with `PAYMENTS_SIMULATED=true` unless stated otherwise.
 
 | Suite | Command | Files | Tests | Passed | Failed | Duration |
 |---|---|---|---|---|---|---|
 | Unit | `pnpm test:unit` | 8 | 110 | 110 | 0 | — |
-| Integration | `pnpm test:integration` | 8 | 79 | 79 | 0 | — |
-| Unit + integration (single run) | `pnpm test` | 16 | 189 | **189** | **0** | 29.8 s |
-| End-to-end (Chromium) | `pnpm test:e2e` | 5 | 17 | **17** | **0** | 1.3 min |
+| Integration | `pnpm test:integration` | 8 | 80 | 80 | 0 | — |
+| Unit + integration (single run) | `pnpm test` | 16 | 190 | **190** | **0** | ~30 s |
+| End-to-end, development server | `pnpm test:e2e` | 5 | 17 | **17** | **0** | 1.4 min |
+| End-to-end, production build (`next start`) | `E2E_BASE_URL=… pnpm test:e2e` | 5 | 17 | **17** | **0** | 40 s |
+| Fresh-install launch journey (empty database, Vercel build steps, production server) | `pnpm test:e2e:fresh` | 1 | 9 | **9** | **0** | 27 s (+ build) |
+| Site-wide sweep (5 roles × desktop 1366 px and mobile 390 px, production build) | ad-hoc Playwright crawler | — | 247 pages | **247** | **0** | — |
 | Lint | `pnpm lint` | — | — | Clean | — | — |
 | Type check | `pnpm typecheck` | — | — | Clean | — | — |
 | Production build | `pnpm build` | — | — | Succeeds; every page uses Partial Prerendering | — | — |
@@ -368,7 +371,8 @@ Executed on 13–14 November 2026 on the development machine (macOS, Node.js 22,
 | IT-34 | hardening | Rejects a payout request above the single-amount limit | 1 | FR-26, NFR-09 | Pass |
 | IT-35 | hardening | Banning a vendor's owner suspends the store and hides its products | 1 | FR-35 | Pass |
 | IT-36 | hardening | Only submissions and rejections can be approved; only submissions and live products rejected | 1 | FR-31 | Pass |
-| | | **Total** | **79** | | **79 passed** |
+| IT-37 | hardening | Payment-provider errors are hidden from customers but recorded on the payment; the order stays unpaid | 1 | FR-10, NFR-03 | Pass |
+| | | **Total** | **80** | | **80 passed** |
 
 ### 5.6.4 End-to-end tests
 
@@ -390,10 +394,32 @@ Executed on 13–14 November 2026 on the development machine (macOS, Node.js 22,
 | E2E-14 | vendor-fulfilment | Vendor updates stock from the inventory page | FR-22 | Pass |
 | E2E-15 | tables-theme | Admin sorts orders by total (ascending, then descending; `aria-sort` set; rows verified in order), live-searches users and filters by role through the URL | FR-49 | Pass |
 | E2E-16 | tables-theme | Vendor CSV export follows the current sort (prices verified descending, correct headers and attachment filename); a vendor gets 403 on an admin export and an anonymous request gets 401 | FR-50, NFR-22 | Pass |
-| E2E-17 | tables-theme | Theme follows the operating-system dark preference; a manual "Light" choice applies immediately and persists after reload | FR-51 | Pass |
+| E2E-17 | tables-theme | Light theme by default even when the device prefers dark; a "Dark" choice applies immediately and persists after reload; "System" follows the device | FR-51 | Pass |
 | | | **Total: 17 passed, 0 failed** | | |
 
-### 5.6.5 Defects found and fixed
+### 5.6.5 Fresh-install launch journey
+
+`scripts/e2e-fresh-install.sh` reproduces a first Vercel deployment: it creates an empty database, runs the exact Vercel build (`prisma migrate deploy` → `prisma/bootstrap.ts` with `ADMIN_EMAIL`/`ADMIN_PASSWORD` → `next build`), starts the production server and runs `tests/e2e/fresh-install.spec.ts` in order, with new users created through the UI.
+
+| ID | Step | Req. | Result |
+|---|---|---|---|
+| FI-01 | `/api/health` reports the database reachable, 52 categories and an empty catalogue; the home page renders | NFR (deployment) | Pass |
+| FI-02 | The bootstrapped administrator signs in and saves platform settings | FR-29, FR-37 | Pass |
+| FI-03 | A stranger signs up, applies to sell (bank account verified) and sees "Application under review" | FR-17, FR-18 | Pass |
+| FI-04 | The administrator approves the store; the new vendor lists a product with a photo; the administrator approves the product | FR-20, FR-21, FR-30, FR-31, FR-48 | Pass |
+| FI-05 | A new customer finds the product, the uploaded photo is served by the production server, signs up, adds an address and pays | FR-03, FR-07, FR-09 – FR-11, FR-48 | Pass |
+| FI-06 | A forged webhook is rejected (401); a correctly signed replay returns `already_paid` | FR-47, NFR-02 | Pass |
+| FI-07 | The vendor ships; the customer confirms delivery and leaves a five-star review | FR-14, FR-15, FR-23, FR-24 | Pass |
+| FI-08 | The vendor requests a payout and the administrator pays it | FR-26, FR-34 | Pass |
+| FI-09 | Order confirmation, shipping, store approval and payout emails arrive in the mailbox (Mailpit) | FR-40 | Pass |
+
+### 5.6.6 Site-wide sweep and negative checks
+
+A crawler signed in as a visitor, a customer, two vendors and the administrator and followed every internal link (up to three pages per URL pattern) on the production build, at 1366 px and 390 px. For each page it checked the HTTP status, error screens, browser console errors, horizontal scrolling on phones, and that every visible form control has an accessible label. Final result: **247 pages, 0 failures, 0 overflow, 0 labelling issues**.
+
+With real payments enabled and an invalid Flutterwave key, a checkout attempt reached Flutterwave's API, was rejected, left the order unpaid with the attempt recorded as `FAILED`, and showed the customer "Payments are temporarily unavailable…" (IT-37); the simulator page returned "not found" and a forged success callback did not mark the order paid.
+
+### 5.6.7 Defects found and fixed
 
 | ID | Found by | Severity | Defect | Resolution | Verified by |
 |---|---|---|---|---|---|
@@ -404,6 +430,11 @@ Executed on 13–14 November 2026 on the development machine (macOS, Node.js 22,
 | D-05 | Design review | Medium | Moderation accepted any current state, so a stale request could publish a draft or archived product. | Approval only from `PENDING_REVIEW`/`REJECTED`; rejection only from `PENDING_REVIEW`/`ACTIVE`. | IT-36, TC-45 |
 | D-06 | Design review | Low | Home-page stock and best-seller figures were not refreshed after payments. | Payment confirmation calls `revalidateTag("products", "max")`. | Manual |
 | D-07 | Code review | Low | An email address typed with surrounding spaces failed validation. | Email fields are trimmed and lower-cased before validation. | TC-01 |
+| D-08 | Fresh-install journey (FI-05) | High | With the local storage driver on a production server, uploaded photos returned 404: Next.js only serves files that were in `public/` at build time. | Local uploads are stored outside `public/` (`UPLOAD_DIR`, default `uploads/`) and served by `GET /media/<folder>/<file>` with strict file-name validation and immutable caching. | FI-05 |
+| D-09 | Fresh-install journey (FI-05) | Medium | Address-form labels pointed to non-existent ids, so clicking a label did not focus its field and screen readers could not announce the field names. | `FormField` accepts the control's id (`htmlFor`); the address form passes it. | FI-05, sweep |
+| D-10 | Site-wide sweep | Medium | On phones, the customer account pages (176 px) and admin dashboard/vendor pages scrolled sideways because grid columns grew to fit their content. | Responsive grids use a shrinkable single column on phones (`grid-cols-1`, `min-w-0`) across 26 files. | Sweep (0 overflow) |
+| D-11 | Negative payment check | Medium | A payment-provider configuration error ("Invalid authorization key") was shown to the customer. | Provider errors are logged for the operator and stored on the payment; the customer sees a friendly message. | IT-37 |
+| D-12 | Site-wide sweep | Low | The catalogue's minimum and maximum price inputs had no accessible name. | Added `aria-label`s. | Sweep |
 
 ---
 

@@ -1,7 +1,7 @@
-import { CalendarDays, MapPin, Package, Store } from "lucide-react";
+import { CalendarDays, MapPin, Package } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { RatingStars } from "@/components/shared/misc";
+import { RatingStars, StoreAvatar } from "@/components/shared/misc";
 import { CatalogView } from "@/components/storefront/catalog-view";
 import { ProductGridSkeleton } from "@/components/storefront/product-card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,7 +14,7 @@ export default function StorePage(props: PageProps<"/stores/[slug]">) {
       <Suspense
         fallback={
           <div className="space-y-6">
-            <Skeleton className="h-36 rounded-2xl" />
+            <Skeleton className="h-32 rounded-lg" />
             <ProductGridSkeleton count={8} />
           </div>
         }
@@ -32,10 +32,8 @@ async function StoreContent({ params, searchParams }: PageProps<"/stores/[slug]"
 
   return (
     <div className="space-y-8">
-      <div className="from-primary/15 to-primary/5 flex flex-col gap-5 rounded-2xl bg-gradient-to-r p-6 sm:flex-row sm:items-center">
-        <span className="bg-background text-primary grid size-16 place-items-center rounded-2xl border shadow-sm">
-          <Store className="size-8" />
-        </span>
+      <div className="flex flex-col gap-5 border-b pb-6 sm:flex-row sm:items-center">
+        <StoreAvatar name={store.storeName} logoUrl={store.logoUrl} className="size-16 text-xl" />
         <div className="flex-1 space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">{store.storeName}</h1>
           {store.description && <p className="text-muted-foreground max-w-2xl text-sm">{store.description}</p>}

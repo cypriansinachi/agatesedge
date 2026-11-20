@@ -16,6 +16,7 @@ import { NIGERIAN_STATES } from "@/lib/validators/common";
 import { updateBankAction, updateStoreAction } from "@/server/actions/vendor";
 import { getCachedBanks } from "@/server/queries/cached";
 import { getSettings } from "@/server/services/settings.service";
+import { pluralize } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Store settings" };
 
@@ -36,14 +37,14 @@ async function Settings() {
   const commission = vendor.commissionBps ?? settings.commissionBps;
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[1fr_380px]">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_380px]">
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Store profile</CardTitle>
           <CardDescription>Shown on your public store page at /stores/{vendor.slug}</CardDescription>
         </CardHeader>
         <CardContent>
-          <ActionForm action={updateStoreAction} className="grid gap-4 sm:grid-cols-2">
+          <ActionForm action={updateStoreAction} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField name="storeName" label="Store name" required>
               <Input id="storeName" name="storeName" defaultValue={vendor.storeName} required />
             </FormField>
@@ -112,7 +113,7 @@ async function Settings() {
               {vendor.commissionBps !== null ? " (custom rate)" : ""}
             </p>
             <p>
-              Earnings hold period: <span className="text-foreground font-medium">{settings.holdDays} day(s)</span> after delivery
+              Earnings hold period: <span className="text-foreground font-medium">{pluralize(settings.holdDays, "day")}</span> after delivery
             </p>
           </CardContent>
         </Card>

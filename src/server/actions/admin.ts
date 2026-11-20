@@ -62,7 +62,7 @@ export async function suspendVendorAction(_prev: ActionResult, formData: FormDat
     await suspendVendor(admin.id, parsed.data.id, parsed.data.reason);
     updateTag("products");
     refresh();
-    return { ok: true, message: "Vendor suspended — their products are hidden" };
+    return { ok: true, message: "Vendor suspended and their products hidden" };
   });
 }
 

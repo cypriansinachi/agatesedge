@@ -8,7 +8,7 @@ import { FormField } from "@/components/shared/form-field";
 import { EmptyState, PageHeader } from "@/components/shared/misc";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatDate } from "@/lib/format";
+import { formatDate, pluralize } from "@/lib/format";
 import { requireAdmin } from "@/lib/rbac";
 import { deleteBrandAction, saveBrandAction } from "@/server/actions/admin";
 import { listBrandsForAdmin } from "@/server/services/admin.service";
@@ -107,7 +107,7 @@ async function BrandsContent() {
                         confirm={{
                           title: `Delete ${b.name}?`,
                           description: b._count.products
-                            ? `${b._count.products} product(s) use this brand and will be left without one.`
+                            ? `${pluralize(b._count.products, "product")} ${b._count.products === 1 ? "uses" : "use"} this brand and will be left without one.`
                             : "This brand is not used by any product.",
                           confirmLabel: "Delete brand",
                         }}

@@ -97,9 +97,9 @@ export async function CatalogView({
       <fieldset className="space-y-2">
         <legend className="mb-2 text-sm font-semibold">Price (₦)</legend>
         <div className="flex items-center gap-2">
-          <Input name="min" type="number" min={0} placeholder="Min" defaultValue={params.minPriceKobo ? koboToNaira(params.minPriceKobo) : ""} />
+          <Input name="min" type="number" min={0} placeholder="Min" aria-label="Minimum price (₦)" defaultValue={params.minPriceKobo ? koboToNaira(params.minPriceKobo) : ""} />
           <span className="text-muted-foreground">–</span>
-          <Input name="max" type="number" min={0} placeholder="Max" defaultValue={params.maxPriceKobo ? koboToNaira(params.maxPriceKobo) : ""} />
+          <Input name="max" type="number" min={0} placeholder="Max" aria-label="Maximum price (₦)" defaultValue={params.maxPriceKobo ? koboToNaira(params.maxPriceKobo) : ""} />
         </div>
       </fieldset>
 
@@ -142,7 +142,7 @@ export async function CatalogView({
   );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[240px_1fr]">
       <aside className="hidden lg:block">{filters}</aside>
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

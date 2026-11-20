@@ -1,8 +1,8 @@
-import { BadgeCheck, MapPin, ShieldCheck, Store, Truck } from "lucide-react";
+import { BadgeCheck, MapPin, ShieldCheck, Truck } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Price, RatingStars } from "@/components/shared/misc";
+import { Price, RatingStars, StoreAvatar } from "@/components/shared/misc";
 import { ProductGrid } from "@/components/storefront/product-card";
 import { ProductGallery } from "@/components/storefront/product-gallery";
 import { PurchasePanel, WishlistButton } from "@/components/storefront/purchase-panel";
@@ -32,8 +32,8 @@ export default function ProductPage(props: PageProps<"/products/[slug]">) {
     <div className="container-page py-8">
       <Suspense
         fallback={
-          <div className="grid gap-10 md:grid-cols-2">
-            <Skeleton className="aspect-square rounded-2xl" />
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
+            <Skeleton className="aspect-square rounded-lg" />
             <div className="space-y-4">
               <Skeleton className="h-8 w-3/4" />
               <Skeleton className="h-6 w-1/3" />
@@ -102,7 +102,7 @@ async function ProductContent({ params }: PageProps<"/products/[slug]">) {
         </BreadcrumbList>
       </Breadcrumb>
 
-      <div className="grid gap-10 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
         <ProductGallery images={product.images} name={product.name} productId={product.id} />
 
         <div className="space-y-5">
@@ -160,24 +160,22 @@ async function ProductContent({ params }: PageProps<"/products/[slug]">) {
           />
           {user && <WishlistButton productId={product.id} slug={product.slug} saved={saved} />}
 
-          <div className="space-y-3 rounded-xl border p-4 text-sm">
+          <div className="space-y-3 rounded-lg border p-4 text-sm">
             <div className="flex items-start gap-3">
-              <Truck className="text-primary mt-0.5 size-4 shrink-0" />
+              <Truck className="text-muted-foreground mt-0.5 size-4 shrink-0" />
               <p>
                 Delivery fee {formatNaira(settings.shippingFeeKobo)} per seller
                 {settings.freeShippingMinKobo ? ` · free on orders over ${formatNaira(settings.freeShippingMinKobo)} from this seller` : ""}.
               </p>
             </div>
             <div className="flex items-start gap-3">
-              <BadgeCheck className="text-primary mt-0.5 size-4 shrink-0" />
+              <BadgeCheck className="text-muted-foreground mt-0.5 size-4 shrink-0" />
               <p>Buyer protection: the seller is paid only after you receive your order.</p>
             </div>
           </div>
 
-          <Link href={`/stores/${product.vendor.slug}`} className="hover:bg-muted/50 flex items-center gap-3 rounded-xl border p-4 transition">
-            <span className="bg-primary/10 text-primary grid size-10 place-items-center rounded-lg">
-              <Store className="size-5" />
-            </span>
+          <Link href={`/stores/${product.vendor.slug}`} className="hover:bg-muted/50 flex items-center gap-3 rounded-lg border p-4 transition-colors">
+            <StoreAvatar name={product.vendor.storeName} logoUrl={product.vendor.logoUrl} />
             <div className="flex-1">
               <p className="text-muted-foreground text-xs">Sold by</p>
               <p className="font-medium">{product.vendor.storeName}</p>
@@ -185,12 +183,12 @@ async function ProductContent({ params }: PageProps<"/products/[slug]">) {
                 <MapPin className="size-3" /> {product.vendor.city}, {product.vendor.state} · Selling since {formatDate(product.vendor.createdAt)}
               </p>
             </div>
-            <span className="text-primary text-sm">Visit store →</span>
+            <span className="text-primary text-sm whitespace-nowrap">Visit store</span>
           </Link>
         </div>
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-3">
         <section className="space-y-4 lg:col-span-2">
           <h2 className="text-xl font-semibold">Description</h2>
           <div className="text-muted-foreground space-y-3 leading-relaxed whitespace-pre-line">{product.description}</div>
@@ -198,7 +196,7 @@ async function ProductContent({ params }: PageProps<"/products/[slug]">) {
         <section className="space-y-4">
           <h2 className="text-xl font-semibold">Specifications</h2>
           {specRows.length ? (
-            <div className="overflow-hidden rounded-xl border">
+            <div className="overflow-hidden rounded-lg border">
               <Table>
                 <TableBody>
                   {specRows.map((row) => (
@@ -224,7 +222,7 @@ async function ProductContent({ params }: PageProps<"/products/[slug]">) {
 
       <Separator />
 
-      <section id="reviews" className="grid gap-8 lg:grid-cols-3">
+      <section id="reviews" className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">Customer reviews</h2>
           <div className="flex items-center gap-3">

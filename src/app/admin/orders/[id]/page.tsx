@@ -112,7 +112,7 @@ async function OrderContent({ params }: PageProps<"/admin/orders/[id]">) {
         </Alert>
       )}
 
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
         <SectionCard title="Customer">
           <DetailList
             className="sm:grid-cols-1"
@@ -303,7 +303,7 @@ function ShipmentCard({ shipment: vo }: { shipment: Shipment }) {
                   : "The order has not been paid, so no refund is needed."
               }
               confirmLabel="Cancel shipment"
-              placeholder="e.g. Vendor cannot fulfil — item out of stock"
+              placeholder="e.g. Item out of stock and the seller cannot fulfil it"
             >
               <XCircle /> Cancel shipment
             </ReasonDialogButton>
@@ -312,7 +312,7 @@ function ShipmentCard({ shipment: vo }: { shipment: Shipment }) {
       </div>
 
       <CardContent className="space-y-6">
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="overflow-hidden rounded-lg border lg:col-span-2">
             <Table>
               <TableHeader className="bg-muted/40">
@@ -360,7 +360,7 @@ function ShipmentCard({ shipment: vo }: { shipment: Shipment }) {
 
         <Separator />
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="space-y-3">
             <h3 className="text-sm font-medium">Timeline</h3>
             {vo.events.length ? (

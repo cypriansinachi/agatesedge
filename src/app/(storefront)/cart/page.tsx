@@ -21,7 +21,7 @@ export default function CartPage() {
       <h1 className="mb-6 text-2xl font-semibold tracking-tight">Your cart</h1>
       <Suspense
         fallback={
-          <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
             <Skeleton className="h-96" />
             <Skeleton className="h-64" />
           </div>
@@ -61,11 +61,11 @@ async function CartContent() {
   }
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_360px]">
       <div className="space-y-4">
         {quote.groups.length > 1 && (
           <p className="text-muted-foreground text-sm">
-            Your cart contains items from {quote.groups.length} sellers. Each seller ships separately — you pay once.
+            Your cart contains items from {quote.groups.length} sellers. Each seller ships separately, but you pay once.
           </p>
         )}
         {[...itemsByVendor.entries()].map(([vendorId, items]) => {

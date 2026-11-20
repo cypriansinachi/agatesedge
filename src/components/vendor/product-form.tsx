@@ -72,7 +72,7 @@ export function ProductForm({
   const isLive = defaults?.status === "ACTIVE";
 
   return (
-    <ActionForm action={action} className="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+    <ActionForm action={action} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]">
       {defaults && <input type="hidden" name="productId" value={defaults.id} />}
       {removed.map((id) => (
         <input key={id} type="hidden" name="removeImageIds" value={id} />
@@ -83,7 +83,7 @@ export function ProductForm({
           <CardHeader>
             <CardTitle className="text-base">Basic information</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
+          <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField name="name" label="Product name" className="sm:col-span-2" required>
               <Input id="name" name="name" defaultValue={defaults?.name} placeholder="e.g. Samsung Galaxy A15 128GB" required minLength={3} />
             </FormField>
@@ -138,7 +138,7 @@ export function ProductForm({
             {template.length === 0 ? (
               <p className="text-muted-foreground text-sm">Select a category to see its specification fields.</p>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {template.map((field) => (
                   <FormField key={`${categoryId}-${field.key}`} name={`spec.${field.key}`} label={field.unit ? `${field.label} (${field.unit})` : field.label}>
                     {field.type === "select" ? (

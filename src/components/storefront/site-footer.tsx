@@ -1,48 +1,82 @@
-import { Lock, ShieldCheck, Truck } from "lucide-react";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { Logo } from "../shared/misc";
+
+const COLUMNS = [
+  {
+    title: "Shop",
+    links: [
+      { href: "/category/electrical", label: "Electrical supplies" },
+      { href: "/category/computer-networking", label: "Computer networking" },
+      { href: "/category/power-energy", label: "Power and solar" },
+      { href: "/category/phones-tablets", label: "Phones and tablets" },
+      { href: "/category/laptops-computers", label: "Laptops and computers" },
+      { href: "/category/accessories", label: "Accessories" },
+      { href: "/category/electronic-components", label: "Electronic components" },
+    ],
+  },
+  {
+    title: "Your account",
+    links: [
+      { href: "/account/orders", label: "Orders and tracking" },
+      { href: "/account/wishlist", label: "Wishlist" },
+      { href: "/account/addresses", label: "Delivery addresses" },
+      { href: "/cart", label: "Cart" },
+    ],
+  },
+  {
+    title: "Sellers",
+    links: [
+      { href: "/sell", label: "Sell on Agatesedge" },
+      { href: "/vendor", label: "Vendor dashboard" },
+    ],
+  },
+];
 
 export function SiteFooter() {
   return (
     <footer className="bg-muted/40 mt-16 border-t">
-      <div aria-hidden className="from-primary via-brand-red h-1 bg-gradient-to-r to-transparent" />
-      <div className="container-page grid gap-10 py-12 md:grid-cols-4">
-        <div className="space-y-3">
+      <div className="container-page grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="max-w-sm space-y-3">
           <Logo />
-          <p className="text-muted-foreground text-sm">
-            Electrical supplies, networking gear and electronics from verified Nigerian vendors — one cart, one secure checkout.
-            A marketplace by Agatesedge Electrical &amp; Construction Engineering.
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            An online marketplace run by Agatesedge Electrical &amp; Construction Engineering. Buy electrical supplies, networking
+            equipment and electronics from approved sellers across Nigeria.
           </p>
         </div>
-        <div>
-          <h3 className="mb-3 text-sm font-semibold">Shop</h3>
-          <ul className="text-muted-foreground space-y-2 text-sm">
-            <li><Link href="/category/electrical" className="hover:text-foreground">Electrical Supplies</Link></li>
-            <li><Link href="/category/computer-networking" className="hover:text-foreground">Computer Networking</Link></li>
-            <li><Link href="/category/phones-tablets" className="hover:text-foreground">Phones & Tablets</Link></li>
-            <li><Link href="/category/laptops-computers" className="hover:text-foreground">Laptops & Computers</Link></li>
-            <li><Link href="/category/accessories" className="hover:text-foreground">Accessories</Link></li>
-            <li><Link href="/category/power-energy" className="hover:text-foreground">Power & Solar</Link></li>
-            <li><Link href="/category/electronic-components" className="hover:text-foreground">Electronic Components</Link></li>
-          </ul>
-        </div>
-        <div>
-          <h3 className="mb-3 text-sm font-semibold">Sell</h3>
-          <ul className="text-muted-foreground space-y-2 text-sm">
-            <li><Link href="/sell" className="hover:text-foreground">Become a vendor</Link></li>
-            <li><Link href="/vendor" className="hover:text-foreground">Vendor dashboard</Link></li>
-          </ul>
-        </div>
-        <div className="space-y-3 text-sm">
-          <h3 className="font-semibold">Why Agatesedge</h3>
-          <p className="text-muted-foreground flex items-center gap-2"><ShieldCheck className="size-4" /> Verified vendors only</p>
-          <p className="text-muted-foreground flex items-center gap-2"><Lock className="size-4" /> Payments secured by Flutterwave</p>
-          <p className="text-muted-foreground flex items-center gap-2"><Truck className="size-4" /> Nationwide delivery</p>
-        </div>
+        {COLUMNS.map((col) => (
+          <div key={col.title}>
+            <h3 className="mb-3 text-sm font-semibold">{col.title}</h3>
+            <ul className="text-muted-foreground space-y-2 text-sm">
+              {col.links.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="hover:text-foreground hover:underline">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
-      <div className="text-muted-foreground border-t py-6 text-center text-xs">
-        © 2026 Agatesedge · Integrated E-Commerce Marketplace & Vendor Management System
+      <div className="border-t">
+        <div className="container-page text-muted-foreground flex flex-col gap-2 py-5 text-xs sm:flex-row sm:items-center sm:justify-between">
+          <p>© <CopyrightYear /> Agatesedge Electrical &amp; Construction Engineering</p>
+          <p className="flex flex-wrap gap-x-4 gap-y-1">
+            <span>Payments processed by Flutterwave</span>
+            <Link href="/credits" className="hover:text-foreground hover:underline">
+              Image credits
+            </Link>
+          </p>
+        </div>
       </div>
     </footer>
   );
+}
+
+/** The current year; cached so the footer can still be prerendered. */
+async function CopyrightYear() {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
 }

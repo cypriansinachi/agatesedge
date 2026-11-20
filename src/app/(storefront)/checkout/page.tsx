@@ -28,7 +28,7 @@ export default function CheckoutPage() {
       <h1 className="mb-6 text-2xl font-semibold tracking-tight">Checkout</h1>
       <Suspense
         fallback={
-          <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_400px]">
             <Skeleton className="h-96" />
             <Skeleton className="h-96" />
           </div>
@@ -47,7 +47,7 @@ async function CheckoutContent() {
   const simulated = paymentsSimulated();
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[1fr_400px]">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_400px]">
       <div className="space-y-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
@@ -73,7 +73,7 @@ async function CheckoutContent() {
             {addresses.length === 0 ? (
               <p className="text-muted-foreground text-sm">Add a delivery address to continue.</p>
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2" role="radiogroup">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup">
                 {addresses.map((a) => (
                   <Label
                     key={a.id}

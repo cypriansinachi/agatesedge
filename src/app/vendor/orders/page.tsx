@@ -86,7 +86,7 @@ async function OrdersTable({ searchParams }: PageProps<"/vendor/orders">) {
                 <TableHead />
               </TableRow>
             </TableHeader>
-            <TableBody className="stagger">
+            <TableBody>
               {rows.map((o) => (
                 <TableRow key={o.id}>
                   <TableCell className="font-medium">{o.order.orderNumber}</TableCell>

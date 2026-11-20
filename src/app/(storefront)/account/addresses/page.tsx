@@ -34,7 +34,7 @@ export default function AddressesPage() {
           </FormDialogButton>
         }
       />
-      <Suspense fallback={<div className="grid gap-4 sm:grid-cols-2"><Skeleton className="h-36" /><Skeleton className="h-36" /></div>}>
+      <Suspense fallback={<div className="grid grid-cols-1 gap-4 sm:grid-cols-2"><Skeleton className="h-36" /><Skeleton className="h-36" /></div>}>
         <Addresses />
       </Suspense>
     </div>
@@ -48,7 +48,7 @@ async function Addresses() {
     return <EmptyState icon={<MapPin />} title="No saved addresses" description="Add an address to speed up checkout." />;
   }
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {addresses.map((a) => (
         <Card key={a.id}>
           <CardContent className="space-y-3">

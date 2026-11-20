@@ -72,7 +72,7 @@ async function OrdersList({ searchParams }: PageProps<"/account/orders">) {
               </div>
               <div className="text-right">
                 <p className="font-semibold tabular-nums">{formatNaira(order.totalKobo)}</p>
-                <span className="text-primary text-sm">View details →</span>
+                <span className="text-primary text-sm">View details</span>
               </div>
             </Link>
           </Card>

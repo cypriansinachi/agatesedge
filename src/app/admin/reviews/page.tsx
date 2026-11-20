@@ -83,7 +83,7 @@ async function ReviewsContent({ searchParams }: PageProps<"/admin/reviews">) {
                   </TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody className="stagger">
+              <TableBody>
                 {data.rows.map((r) => (
                   <TableRow key={r.id} className={cn(r.isHidden && "bg-muted/30")}>
                     <TableCell>

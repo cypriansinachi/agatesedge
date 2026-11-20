@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatalogView } from "@/components/storefront/catalog-view";
-import { CategoryIcon } from "@/components/storefront/category-icon";
 import { ProductGridSkeleton } from "@/components/storefront/product-card";
 import {
   Breadcrumb,
@@ -62,19 +61,14 @@ async function CategoryContent({ params, searchParams }: PageProps<"/category/[s
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
-      <div className="flex items-center gap-3">
-        <span className="bg-primary/10 text-primary grid size-12 place-items-center rounded-xl">
-          <CategoryIcon name={category.icon} className="size-6" />
-        </span>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{category.name}</h1>
-          {category.description && <p className="text-muted-foreground text-sm">{category.description}</p>}
-        </div>
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight">{category.name}</h1>
+        {category.description && <p className="text-muted-foreground max-w-3xl text-sm">{category.description}</p>}
       </div>
       {category.children.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {category.children.map((c) => (
-            <Link key={c.slug} href={`/category/${c.slug}`} className="hover:border-primary/50 rounded-full border px-3 py-1.5 text-sm">
+            <Link key={c.slug} href={`/category/${c.slug}`} className="hover:border-foreground/30 hover:bg-muted rounded-md border px-3 py-1.5 text-sm transition-colors">
               {c.name}
             </Link>
           ))}

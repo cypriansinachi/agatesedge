@@ -51,18 +51,26 @@ test.describe("Table data management", () => {
 });
 
 test.describe("Theme", () => {
-  test("follows the OS preference and remembers a manual choice", async ({ browser }) => {
+  test("is light by default, remembers a manual choice and can follow the OS", async ({ browser }) => {
+    // Even when the device prefers dark, a first visit is light.
     const context = await browser.newContext({ colorScheme: "dark" });
     const page = await context.newPage();
     await page.goto("/");
+    await expect(page.locator("html")).not.toHaveClass(/dark/);
+
+    await page.getByRole("button", { name: "Change theme" }).first().click();
+    await page.getByRole("menuitemradio", { name: "Dark" }).click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await page.reload();
     await expect(page.locator("html")).toHaveClass(/dark/);
 
+    // "System" follows the device (dark here).
     await page.getByRole("button", { name: "Change theme" }).first().click();
     await page.getByRole("menuitemradio", { name: "Light" }).click();
     await expect(page.locator("html")).not.toHaveClass(/dark/);
-
-    await page.reload();
-    await expect(page.locator("html")).not.toHaveClass(/dark/);
+    await page.getByRole("button", { name: "Change theme" }).first().click();
+    await page.getByRole("menuitemradio", { name: "System" }).click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
     await context.close();
   });
 });

@@ -38,7 +38,7 @@ async function Reviews({ searchParams }: PageProps<"/vendor/reviews">) {
   const { rows, total } = await listVendorReviews(vendor.id, page, pageSize, { q, rating });
 
   return (
-    <div className="stagger space-y-3">
+    <div className="space-y-3">
       <TableToolbar searchPlaceholder="Search by product">
         <FilterSelect param="rating" label="Rating" options={[5, 4, 3, 2, 1].map((r) => ({ value: String(r), label: `${r} star${r > 1 ? "s" : ""}` }))} />
       </TableToolbar>

@@ -14,6 +14,18 @@ const ALLOWED_TYPES: Record<string, string> = {
 };
 export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB
 
+/** Directory for locally stored uploads (persist and back it up when self-hosting). */
+export function localUploadDir(): string {
+  return path.resolve(process.env.UPLOAD_DIR || path.join(process.cwd(), "uploads"));
+}
+
+export const UPLOAD_CONTENT_TYPES: Record<string, string> = {
+  jpg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+  gif: "image/gif",
+};
+
 export interface StoredFile {
   url: string;
 }
@@ -29,11 +41,13 @@ async function saveLocal(file: File, folder: string): Promise<StoredFile> {
     throw new AppError("Image storage is not configured. Connect a Vercel Blob store (or Cloudinary) to this project.");
   }
   const ext = ALLOWED_TYPES[file.type];
-  const dir = path.join(process.cwd(), "public", "uploads", folder);
+  const dir = path.join(localUploadDir(), folder);
   await mkdir(dir, { recursive: true });
   const name = `${randomUUID()}.${ext}`;
   await writeFile(path.join(dir, name), Buffer.from(await file.arrayBuffer()));
-  return { url: `/uploads/${folder}/${name}` };
+  // Served by src/app/media/[...path]/route.ts (files added to public/ after a
+  // production build are not served by Next.js, so uploads live outside it).
+  return { url: `/media/${folder}/${name}` };
 }
 
 async function saveCloudinary(file: File, folder: string): Promise<StoredFile> {

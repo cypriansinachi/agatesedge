@@ -1,6 +1,6 @@
 "use client";
 
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { formatNaira, formatNairaCompact } from "@/lib/money";
 
@@ -11,44 +11,54 @@ export interface RevenuePoint {
   commissionKobo?: number;
 }
 
-/** Daily revenue area chart (amounts in kobo, formatted as Naira). */
+/**
+ * Daily revenue as one bar per day (amounts in kobo, formatted as Naira). Bars keep
+ * days without sales visibly at zero instead of smoothing them into a curve.
+ * With `showCommission`, the day's commission is listed in the tooltip.
+ */
 export function RevenueChart({ data, showCommission = false }: { data: RevenuePoint[]; showCommission?: boolean }) {
   const config = {
     revenue: { label: "Revenue", color: "var(--chart-1)" },
-    commission: { label: "Commission", color: "var(--chart-2)" },
   } satisfies ChartConfig;
 
   const rows = data.map((d) => ({ label: d.label, revenue: d.revenueKobo, commission: d.commissionKobo ?? 0, orders: d.orders }));
 
   return (
     <ChartContainer config={config} className="aspect-auto h-72 w-full">
-      <AreaChart data={rows} margin={{ left: 4, right: 12, top: 8 }}>
-        <defs>
-          <linearGradient id="fillRevenue" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="var(--color-revenue)" stopOpacity={0.35} />
-            <stop offset="95%" stopColor="var(--color-revenue)" stopOpacity={0.02} />
-          </linearGradient>
-        </defs>
+      <BarChart data={rows} margin={{ left: 4, right: 12, top: 8 }}>
         <CartesianGrid vertical={false} />
         <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} />
         <YAxis tickLine={false} axisLine={false} width={64} tickFormatter={(v: number) => formatNairaCompact(v)} />
         <ChartTooltip
+          cursor={{ fill: "var(--muted)", opacity: 0.6 }}
           content={
             <ChartTooltipContent
-              formatter={(value, name) => (
-                <div className="flex w-full justify-between gap-4">
-                  <span className="text-muted-foreground">{config[name as keyof typeof config]?.label ?? name}</span>
-                  <span className="font-mono font-medium">{formatNaira(Number(value))}</span>
-                </div>
-              )}
+              formatter={(value, _name, item) => {
+                const row = item.payload as (typeof rows)[number];
+                return (
+                  <div className="grid w-full gap-0.5">
+                    <div className="flex justify-between gap-4">
+                      <span className="text-muted-foreground">Revenue</span>
+                      <span className="font-mono font-medium">{formatNaira(Number(value))}</span>
+                    </div>
+                    {showCommission && (
+                      <div className="flex justify-between gap-4">
+                        <span className="text-muted-foreground">Commission</span>
+                        <span className="font-mono font-medium">{formatNaira(row.commission)}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between gap-4">
+                      <span className="text-muted-foreground">Orders</span>
+                      <span className="font-mono font-medium">{row.orders}</span>
+                    </div>
+                  </div>
+                );
+              }}
             />
           }
         />
-        <Area dataKey="revenue" type="monotone" stroke="var(--color-revenue)" fill="url(#fillRevenue)" strokeWidth={2} />
-        {showCommission && (
-          <Area dataKey="commission" type="monotone" stroke="var(--color-commission)" fill="transparent" strokeWidth={2} />
-        )}
-      </AreaChart>
+        <Bar dataKey="revenue" fill="var(--color-revenue)" radius={[4, 4, 0, 0]} maxBarSize={18} />
+      </BarChart>
     </ChartContainer>
   );
 }

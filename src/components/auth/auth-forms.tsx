@@ -15,7 +15,7 @@ const DEMO_ACCOUNTS = [
   { label: "Admin", email: "admin@demo.test" },
 ];
 
-export function SignInForm() {
+export function SignInForm({ showDemoAccounts = false }: { showDemoAccounts?: boolean }) {
   const next = useSearchParams().get("next") ?? "";
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -34,25 +34,27 @@ export function SignInForm() {
           Sign in
         </SubmitButton>
       </ActionForm>
-      <div className="rounded-lg border border-dashed p-3">
-        <p className="text-muted-foreground mb-2 text-xs">Demo accounts (password: Password123!)</p>
-        <div className="flex flex-wrap gap-2">
-          {DEMO_ACCOUNTS.map((a) => (
-            <Button
-              key={a.email}
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                if (emailRef.current) emailRef.current.value = a.email;
-                if (passwordRef.current) passwordRef.current.value = "Password123!";
-              }}
-            >
-              {a.label}
-            </Button>
-          ))}
+      {showDemoAccounts && (
+        <div className="rounded-lg border border-dashed p-3">
+          <p className="text-muted-foreground mb-2 text-xs">Demo accounts (password: Password123!)</p>
+          <div className="flex flex-wrap gap-2">
+            {DEMO_ACCOUNTS.map((a) => (
+              <Button
+                key={a.email}
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  if (emailRef.current) emailRef.current.value = a.email;
+                  if (passwordRef.current) passwordRef.current.value = "Password123!";
+                }}
+              >
+                {a.label}
+              </Button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
       <p className="text-muted-foreground text-center text-sm">
         New to Agatesedge?{" "}
         <Link href={next ? `/sign-up?next=${encodeURIComponent(next)}` : "/sign-up"} className="text-primary font-medium hover:underline">

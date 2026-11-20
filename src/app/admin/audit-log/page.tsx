@@ -98,7 +98,7 @@ async function AuditLogContent({ searchParams }: PageProps<"/admin/audit-log">) 
                   <TableHead>Details</TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody className="stagger">
+              <TableBody>
                 {data.rows.map((log) => {
                   const href = entityHref(log.entityType, log.entityId);
                   return (

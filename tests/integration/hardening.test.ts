@@ -2,8 +2,10 @@
  * Production-hardening rules: simulator lock-out, money limits, bans and
  * moderation state checks.
  */
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
+import { AppError } from "@/lib/errors";
+import { simulatedGateway } from "@/lib/flutterwave";
 import { MAX_AMOUNT_KOBO } from "@/lib/money";
 import { setUserBanned } from "@/server/services/admin.service";
 import { confirmPayment } from "@/server/services/payment.service";
@@ -28,6 +30,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   process.env.PAYMENTS_SIMULATED = "true";
+  vi.restoreAllMocks();
 });
 
 describe("Simulator lock-out", () => {
@@ -105,5 +108,25 @@ describe("Moderation state checks", () => {
 
     expect((await db.product.findUniqueOrThrow({ where: { id: pending.id } })).status).toBe("ACTIVE");
     expect((await db.product.findUniqueOrThrow({ where: { id: live.id } })).status).toBe("ACTIVE");
+  });
+});
+
+describe("Payment provider failures", () => {
+  it("IT-37 hides provider errors from customers but records them on the payment", async () => {
+    const { vendor } = await createVendor();
+    const product = await createProduct({ vendorId: vendor.id, priceKobo: 100_000 });
+    const customer = await createCustomer();
+    vi.spyOn(simulatedGateway, "initializePayment").mockRejectedValue(
+      new AppError("Invalid authorization key", "GATEWAY_ERROR", 502),
+    );
+
+    await expect(checkout(customer, [{ productId: product.id, quantity: 1 }])).rejects.toThrow(
+      "Payments are temporarily unavailable. Please try again in a few minutes.",
+    );
+    const order = await db.order.findFirstOrThrow({ where: { userId: customer.id }, include: { payments: true } });
+    expect(order.status).toBe("PENDING_PAYMENT");
+    expect(order.payments[0].status).toBe("FAILED");
+    expect(JSON.stringify(order.payments[0].rawResponse)).toContain("Invalid authorization key");
+    expect(await db.ledgerEntry.count()).toBe(0);
   });
 });

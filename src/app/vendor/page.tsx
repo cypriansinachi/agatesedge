@@ -7,7 +7,7 @@ import { EmptyState, KpiCard, PageHeader, SectionCard, StatusBadge } from "@/com
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { timeAgo } from "@/lib/format";
+import { pluralize, timeAgo } from "@/lib/format";
 import { formatNaira, formatNairaCompact } from "@/lib/money";
 import { requireVendor } from "@/lib/rbac";
 import { getVendorDashboard } from "@/server/services/analytics.service";
@@ -46,7 +46,7 @@ async function VendorDashboard() {
       {kpis.toShip > 0 && (
         <Alert>
           <PackageCheck />
-          <AlertTitle>{kpis.toShip} order(s) waiting to be shipped</AlertTitle>
+          <AlertTitle>{pluralize(kpis.toShip, "order")} waiting to be shipped</AlertTitle>
           <AlertDescription>
             <Link href="/vendor/orders?status=PROCESSING" className="text-primary underline-offset-4 hover:underline">
               Open the order queue
@@ -55,9 +55,9 @@ async function VendorDashboard() {
         </Alert>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard label="Gross sales" value={formatNairaCompact(kpis.revenueKobo)} hint={`${kpis.orders} paid orders`} icon={<TrendingUp />} />
-        <KpiCard label="Available balance" value={formatNaira(balances.availableKobo)} hint={`${formatNaira(balances.pendingKobo)} on hold`} icon={<Wallet />} tone="success" />
+        <KpiCard label="Available balance" value={formatNaira(balances.availableKobo)} hint={`${formatNaira(balances.pendingKobo)} on hold`} icon={<Wallet />} />
         <KpiCard label="Avg. order value" value={formatNaira(kpis.averageOrderKobo)} hint={`Net earned ${formatNairaCompact(kpis.netEarningsKobo)}`} icon={<Banknote />} />
         <KpiCard
           label="Rating"
@@ -67,8 +67,8 @@ async function VendorDashboard() {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <SectionCard title="Sales — last 30 days" description="Product revenue from paid orders" className="lg:col-span-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <SectionCard title="Sales in the last 30 days" description="Product revenue from paid orders" className="lg:col-span-2">
           <RevenueChart data={dash.daily} />
         </SectionCard>
         <SectionCard title="Top products" description="By revenue">
@@ -80,7 +80,7 @@ async function VendorDashboard() {
         </SectionCard>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <SectionCard
           title="Recent orders"
           className="lg:col-span-2"

@@ -1,8 +1,9 @@
-import { Menu, ShoppingCart } from "lucide-react";
+import { ChevronDown, Menu, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentUser } from "@/lib/rbac";
@@ -18,7 +19,20 @@ import { SearchBox, SearchBoxFallback } from "./search-box";
 
 export function SiteHeader() {
   return (
-    <header className="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-0 z-40 border-b backdrop-blur">
+    <header className="bg-background sticky top-0 z-40 border-b">
+      <div className="bg-brand-blue-deep hidden text-xs text-white/80 md:block">
+        <div className="container-page flex h-8 items-center justify-between gap-4">
+          <p>Delivery across Nigeria · Pay by card, bank transfer or USSD</p>
+          <nav aria-label="Shortcuts" className="flex items-center gap-5">
+            <Link href="/sell" className="hover:text-white hover:underline">
+              Sell on Agatesedge
+            </Link>
+            <Link href="/account/orders" className="hover:text-white hover:underline">
+              Track an order
+            </Link>
+          </nav>
+        </div>
+      </div>
       <div className="container-page flex h-16 items-center gap-3 md:gap-6">
         <Sheet>
           <SheetTrigger asChild>
@@ -52,7 +66,7 @@ export function SiteHeader() {
         </Suspense>
       </div>
       <div className="hidden border-t md:block">
-        <nav className="container-page flex h-11 items-center gap-1 overflow-x-auto text-sm">
+        <nav aria-label="Departments" className="container-page flex h-10 items-center gap-5 overflow-x-auto text-sm">
           <Suspense fallback={<Skeleton className="h-6 w-2/3" />}>
             <CategoryBar />
           </Suspense>
@@ -65,21 +79,37 @@ export function SiteHeader() {
 async function CategoryBar() {
   await connection();
   const categories = await getCachedCategoryTree();
+  // Show what fits on one line at desktop widths; the rest go under "More".
+  const inline = categories.slice(0, 9);
+  const more = categories.slice(9);
   return (
     <>
-      <Link href="/products" className="hover:bg-muted rounded-md px-3 py-1.5 font-medium whitespace-nowrap">
+      <Link href="/products" className="font-medium whitespace-nowrap underline-offset-4 hover:underline">
         All products
       </Link>
-      {categories.map((c) => (
+      {inline.map((c) => (
         <Link
           key={c.id}
           href={`/category/${c.slug}`}
-          className="text-muted-foreground hover:bg-muted hover:text-foreground flex items-center gap-1.5 rounded-md px-3 py-1.5 whitespace-nowrap"
+          className="text-foreground/75 hover:text-foreground whitespace-nowrap underline-offset-4 hover:underline"
         >
-          <CategoryIcon name={c.icon} className="size-4" />
           {c.name}
         </Link>
       ))}
+      {more.length > 0 && (
+        <DropdownMenu>
+          <DropdownMenuTrigger className="text-foreground/75 hover:text-foreground data-[state=open]:text-foreground flex items-center gap-0.5 whitespace-nowrap outline-none">
+            More <ChevronDown className="size-3.5" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-52">
+            {more.map((c) => (
+              <DropdownMenuItem key={c.id} asChild>
+                <Link href={`/category/${c.slug}`}>{c.name}</Link>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
     </>
   );
 }
@@ -96,7 +126,7 @@ async function MobileCategoryList() {
         </Link>
       ))}
       <Link href="/sell" className="text-primary mt-4 px-3 py-2 text-sm font-medium">
-        Sell on Agatesedge →
+        Sell on Agatesedge
       </Link>
     </nav>
   );
@@ -107,9 +137,6 @@ async function HeaderActions() {
   if (!user) {
     return (
       <>
-        <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
-          <Link href="/sell">Sell</Link>
-        </Button>
         <Button variant="ghost" size="icon" asChild aria-label="Cart">
           <Link href="/cart">
             <ShoppingCart className="size-5" />
@@ -131,11 +158,6 @@ async function HeaderActions() {
   ]);
   return (
     <>
-      {user.role === "customer" && (
-        <Button variant="ghost" size="sm" asChild className="hidden lg:inline-flex">
-          <Link href="/sell">Sell on Agatesedge</Link>
-        </Button>
-      )}
       {user.role !== "customer" && (
         <Button variant="outline" size="sm" asChild className="hidden lg:inline-flex">
           <Link href={user.role === "admin" ? "/admin" : "/vendor"}>{user.role === "admin" ? "Admin console" : "Vendor dashboard"}</Link>

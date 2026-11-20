@@ -12,6 +12,7 @@ import { bpsToPercent, formatNaira } from "@/lib/money";
 import { deriveOrderStatus } from "../domain/order-state";
 import { emailUser, notify, notifyAdmins } from "./notification.service";
 import { reserveStock } from "./order.service";
+import { pluralize } from "@/lib/format";
 
 export type ConfirmStatus = "paid" | "already_paid" | "failed" | "pending";
 
@@ -205,7 +206,7 @@ async function fulfilPaidOrder(paymentId: string, verified: VerifiedTransaction)
         userId: vo.vendor.userId,
         type: "order.new",
         title: "New order received",
-        body: `Order ${order.orderNumber}: ${vo.items.length} item(s), ${formatNaira(vo.subtotalKobo)}. Please ship promptly.`,
+        body: `Order ${order.orderNumber}: ${pluralize(vo.items.length, "item")}, ${formatNaira(vo.subtotalKobo)}. Please ship promptly.`,
         link: `/vendor/orders/${vo.id}`,
       })),
     ]);
@@ -213,7 +214,7 @@ async function fulfilPaidOrder(paymentId: string, verified: VerifiedTransaction)
       await notifyAdmins(tx, {
         type: "refund.required",
         title: "Refund required",
-        body: `Order ${order.orderNumber} was paid but ${failed.length} shipment(s) could not be fulfilled.`,
+        body: `Order ${order.orderNumber} was paid but ${pluralize(failed.length, "shipment")} could not be fulfilled.`,
         link: `/admin/orders/${order.id}`,
       });
     }

@@ -1,22 +1,8 @@
 /**
- * Generates simple, consistent SVG product illustrations so the demo works
- * offline without third-party images. One colour theme per top-level category.
+ * Neutral "no photo yet" placeholder for demo products without a real photo:
+ * a light grey tile with the category's outline icon. Products with photos in
+ * public/seed/photos never use it.
  */
-
-const THEMES: Record<string, { from: string; to: string; accent: string }> = {
-  "phones-tablets": { from: "#1e3a8a", to: "#3b82f6", accent: "#bfdbfe" },
-  "laptops-computers": { from: "#0f172a", to: "#475569", accent: "#cbd5e1" },
-  audio: { from: "#7c2d12", to: "#f97316", accent: "#fed7aa" },
-  "tvs-displays": { from: "#312e81", to: "#8b5cf6", accent: "#ddd6fe" },
-  gaming: { from: "#14532d", to: "#22c55e", accent: "#bbf7d0" },
-  "cameras-drones": { from: "#3f3f46", to: "#a1a1aa", accent: "#f4f4f5" },
-  "smart-home": { from: "#134e4a", to: "#14b8a6", accent: "#99f6e4" },
-  "power-energy": { from: "#713f12", to: "#eab308", accent: "#fef08a" },
-  electrical: { from: "#3e4093", to: "#da353c", accent: "#ffe4e6" },
-  "computer-networking": { from: "#1e1b4b", to: "#0ea5e9", accent: "#bae6fd" },
-  accessories: { from: "#3b0764", to: "#a855f7", accent: "#e9d5ff" },
-  "electronic-components": { from: "#064e3b", to: "#10b981", accent: "#a7f3d0" },
-};
 
 const ICONS: Record<string, string> = {
   "phones-tablets": `<rect x="310" y="170" width="180" height="340" rx="28" fill="none" stroke="currentColor" stroke-width="16"/><rect x="335" y="205" width="130" height="250" rx="8" fill="currentColor" opacity=".25"/><circle cx="400" cy="482" r="10" fill="currentColor"/>`,
@@ -33,44 +19,10 @@ const ICONS: Record<string, string> = {
   "electronic-components": `<rect x="300" y="240" width="200" height="200" rx="16" fill="none" stroke="currentColor" stroke-width="16"/><rect x="350" y="290" width="100" height="100" rx="6" fill="currentColor" opacity=".35"/><path d="M340 240v-40M400 240v-40M460 240v-40M340 480v-40M400 480v-40M460 480v-40M300 290h-40M300 340h-40M300 390h-40M540 290h-40M540 340h-40M540 390h-40" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>`,
 };
 
-function escapeXml(s: string) {
-  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]!);
-}
-
-function wrap(text: string, max = 26): string[] {
-  const words = text.split(" ");
-  const lines: string[] = [];
-  let line = "";
-  for (const w of words) {
-    if ((line + " " + w).trim().length > max) {
-      lines.push(line.trim());
-      line = w;
-    } else line += " " + w;
-  }
-  if (line.trim()) lines.push(line.trim());
-  return lines.slice(0, 2);
-}
-
-export function productSvg(name: string, topCategorySlug: string, variant = 0): string {
-  const theme = THEMES[topCategorySlug] ?? THEMES["phones-tablets"];
+export function productSvg(_name: string, topCategorySlug: string): string {
   const icon = ICONS[topCategorySlug] ?? ICONS["phones-tablets"];
-  const lines = wrap(name);
-  const angle = variant * 35;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
-  <defs>
-    <linearGradient id="g" gradientTransform="rotate(${45 + angle} .5 .5)">
-      <stop offset="0" stop-color="${theme.from}"/><stop offset="1" stop-color="${theme.to}"/>
-    </linearGradient>
-  </defs>
-  <rect width="800" height="800" fill="url(#g)"/>
-  <circle cx="${620 - variant * 60}" cy="${140 + variant * 40}" r="180" fill="#fff" opacity=".06"/>
-  <circle cx="120" cy="700" r="220" fill="#fff" opacity=".05"/>
-  <g color="${theme.accent}" transform="translate(0 -20)">${icon}</g>
-  ${lines
-    .map(
-      (l, i) =>
-        `<text x="400" y="${640 + i * 52}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#fff">${escapeXml(l)}</text>`,
-    )
-    .join("\n  ")}
+  <rect width="800" height="800" fill="#f1f2f4"/>
+  <g color="#a3a8b3" transform="translate(160 150) scale(.6)">${icon}</g>
 </svg>`;
 }

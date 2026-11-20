@@ -5,7 +5,7 @@ import { db, type Prisma, type Tx } from "@/lib/db";
 import { appUrl } from "@/lib/env";
 import { AppError, ForbiddenError, NotFoundError } from "@/lib/errors";
 import { getGateway } from "@/lib/flutterwave";
-import { generateOrderNumber, randomSuffix } from "@/lib/format";
+import { generateOrderNumber, pluralize, randomSuffix } from "@/lib/format";
 import { formatNaira, MAX_AMOUNT_KOBO } from "@/lib/money";
 import type { OrderStatus, VendorOrderStatus } from "@/generated/prisma/enums";
 import { releaseDate } from "../domain/ledger";
@@ -143,8 +143,11 @@ export async function startPayment(orderId: string, buyer: Buyer) {
       where: { id: payment.id },
       data: { status: "FAILED", rawResponse: { error: error instanceof Error ? error.message : String(error) } },
     });
-    if (error instanceof AppError) throw error;
-    throw new AppError("We could not start the payment. Please try again.");
+    // Provider/configuration errors (e.g. an invalid API key) are for the operator,
+    // not the customer: log the detail (also stored on the Payment row) and show a friendly message.
+    if (error instanceof AppError && error.code !== "GATEWAY_ERROR") throw error;
+    console.error("[payments] could not start checkout:", error instanceof Error ? error.message : error);
+    throw new AppError("Payments are temporarily unavailable. Please try again in a few minutes.");
   }
 }
 
@@ -324,7 +327,7 @@ export async function markDelivered(actor: Actor, vendorOrderId: string) {
       userId: vo.vendor.userId,
       type: "order.delivered",
       title: "Shipment delivered",
-      body: `Order ${vo.order.orderNumber} was delivered. Earnings will be available after ${settings.holdDays} day(s).`,
+      body: `Order ${vo.order.orderNumber} was delivered. Earnings will be available after ${pluralize(settings.holdDays, "day")}.`,
       link: `/vendor/orders/${vo.id}`,
     });
     await notify(tx, notes);

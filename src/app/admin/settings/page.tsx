@@ -52,10 +52,10 @@ async function SettingsContent() {
         description={`Marketplace-wide rules for commission, shipping and payouts. Last updated ${formatDateTime(s.updatedAt)}.`}
       />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <ActionForm action={updateSettingsAction} className="space-y-6 lg:col-span-2">
           <SectionCard title="Commission" description="What Agatesedge earns on every sale.">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
                 name="commissionPercent"
                 label="Default commission (%)"
@@ -82,7 +82,7 @@ async function SettingsContent() {
           </SectionCard>
 
           <SectionCard title="Shipping" description="Charged per vendor shipment at checkout.">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
                 name="shippingFee"
                 label="Flat shipping fee"
@@ -106,12 +106,12 @@ async function SettingsContent() {
           </SectionCard>
 
           <SectionCard title="Vendor payouts" description="When and how much vendors can withdraw.">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
                 name="holdDays"
                 label="Hold period (days)"
                 required
-                hint="Days after delivery before earnings become withdrawable — a buffer for disputes. 0–60."
+                hint="Days after delivery before sellers can withdraw earnings, to allow time for disputes. 0 to 60."
               >
                 <Input
                   id="holdDays"

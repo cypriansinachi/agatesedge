@@ -7,6 +7,7 @@
  */
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { hashPassword } from "better-auth/crypto";
@@ -66,16 +67,23 @@ async function createUser(name: string, email: string, role: "admin" | "vendor" 
   return id;
 }
 
+/**
+ * Real photos (public/seed/photos/<slug>-<n>.webp, credited on /credits) when the
+ * product has them; otherwise generated placeholder art.
+ */
 async function writeProductImages(slug: string, name: string, topSlug: string) {
+  const photoDir = path.join(process.cwd(), "public", "seed", "photos");
+  const photos = [1, 2, 3]
+    .map((n) => `${slug}-${n}.webp`)
+    .filter((file) => existsSync(path.join(photoDir, file)))
+    .map((file) => `/seed/photos/${file}`);
+  if (photos.length > 0) return photos;
+
   const dir = path.join(process.cwd(), "public", "seed", "products");
   await mkdir(dir, { recursive: true });
-  const urls: string[] = [];
-  for (let v = 0; v < 2; v++) {
-    const file = `${slug}-${v + 1}.svg`;
-    await writeFile(path.join(dir, file), productSvg(name, topSlug, v));
-    urls.push(`/seed/products/${file}`);
-  }
-  return urls;
+  const file = `${slug}.svg`;
+  await writeFile(path.join(dir, file), productSvg(name, topSlug));
+  return [`/seed/products/${file}`];
 }
 
 /**

@@ -108,7 +108,7 @@ export async function submitReviewAction(_prev: ActionResult, formData: FormData
     if (!parsed.success) return parsed.result;
     await createReview(user.id, parsed.data);
     refresh();
-    return { ok: true, message: "Review submitted — thank you!" };
+    return { ok: true, message: "Review submitted. Thank you!" };
   });
 }
 

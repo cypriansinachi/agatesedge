@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -105,28 +105,20 @@ export function ActionNeededCard({
 }) {
   const pending = count > 0;
   return (
-    <Link href={href} className="group focus-visible:ring-ring/50 rounded-xl outline-none focus-visible:ring-3">
-      <Card
-        className={cn(
-          "h-full py-4 transition-colors",
-          pending ? "bg-amber-500/5 ring-amber-500/30 group-hover:ring-amber-500/60" : "group-hover:ring-foreground/20",
-        )}
-      >
+    <Link href={href} className="group focus-visible:ring-ring/50 rounded-lg outline-none focus-visible:ring-3">
+      <Card className="group-hover:ring-foreground/25 h-full gap-0 py-4 shadow-none transition-colors">
         <CardContent className="flex items-start gap-3 px-4">
-          <div
-            className={cn(
-              "grid size-9 shrink-0 place-items-center rounded-lg [&_svg]:size-5",
-              pending ? "bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400" : "bg-muted text-muted-foreground",
-            )}
-          >
-            {icon}
+          <div className="min-w-0 flex-1 space-y-1">
+            <p className="text-muted-foreground flex items-center gap-2 text-sm">
+              {pending && <span className="size-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden />}
+              {label}
+            </p>
+            <p className="text-2xl font-semibold tracking-tight tabular-nums">{count}</p>
+            <p className={cn("text-xs", pending ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground")}>
+              {pending ? detail : "Nothing waiting"}
+            </p>
           </div>
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{label}</p>
-            <p className="text-2xl font-semibold tabular-nums">{count}</p>
-            <p className="text-muted-foreground text-xs">{pending ? detail : "All clear"}</p>
-          </div>
-          <ArrowRight className="text-muted-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+          <div className="text-muted-foreground/70 shrink-0 [&_svg]:size-4">{icon}</div>
         </CardContent>
       </Card>
     </Link>

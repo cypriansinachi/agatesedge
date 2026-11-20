@@ -44,7 +44,7 @@ async function UsersContent({ searchParams }: PageProps<"/admin/users">) {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Users" description="Everyone with a Agatesedge account. Banning a user signs them out immediately." />
+      <PageHeader title="Users" description="Everyone with an Agatesedge account. Banning a user signs them out immediately." />
 
       <TableToolbar searchPlaceholder="Name or email" exportResource="admin-users">
         <FilterSelect param="role" label="Role" options={ROLES.map((r) => ({ value: r, label: r.charAt(0).toUpperCase() + r.slice(1) }))} />
@@ -69,7 +69,7 @@ async function UsersContent({ searchParams }: PageProps<"/admin/users">) {
                   </TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody className="stagger">
+              <TableBody>
                 {data.rows.map((u) => {
                   const isSelf = u.id === admin.id;
                   const currentRole = (u.role ?? "customer") as Role;

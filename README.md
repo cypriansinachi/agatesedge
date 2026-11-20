@@ -55,6 +55,8 @@ pnpm dev                        # http://localhost:3000
 
 Emails (order confirmations, shipping updates, payouts) are captured by Mailpit at <http://localhost:8025>.
 
+The demo products use real photos from Wikimedia Commons (CC0, public domain, CC BY and CC BY-SA), stored in `public/seed/photos/`. They show the type of product and are not always the exact model. Every photo, including the home page and category pictures in `public/images/`, is credited on the `/credits` page linked from the footer (data in `src/content/image-credits.json`). Replace them with your own product photography before launch if you prefer.
+
 ### Payments
 
 - **Simulated (default in `.env`)** — `PAYMENTS_SIMULATED="true"` replaces Flutterwave's hosted page with a local test screen (`/checkout/simulate`) that redirects to the same callback, so verification, fulfilment and the vendor ledger run exactly as in production.
@@ -91,13 +93,14 @@ The live database starts clean (no demo data). Full guide and production checkli
 | `pnpm test:unit` | Unit tests (pure domain logic) |
 | `pnpm test:integration` | Service tests against the `voltmart_test` database |
 | `pnpm test:e2e` | Playwright browser tests (run `pnpm db:seed` first) |
+| `pnpm test:e2e:fresh` | Launch-day test: empty database → Vercel build steps → production server → sign-up, vendor approval, listing, purchase, webhook, fulfilment, review, payout, emails |
 | `pnpm docs:screenshots` | Regenerate the user-manual screenshots in `docs/screenshots` |
 | `pnpm docs:diagrams` | Render Mermaid diagrams in `docs/diagrams` to PNG |
 
 ## Project structure
 
 ```
-prisma/                 schema, migrations, seed (+ generated product art)
+prisma/                 schema, migrations, seed (demo photos in public/seed/photos)
 src/app/(storefront)/   public shop, cart, checkout, customer account, /sell
 src/app/(auth)/         sign-in, sign-up
 src/app/vendor/         vendor center

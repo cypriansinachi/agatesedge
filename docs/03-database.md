@@ -974,7 +974,7 @@ A vendor's listing.
 |---|---|---|---|
 | id | TEXT | PK (cuid) | Image identifier. |
 | productId | TEXT | NN, FK → product (cascade), indexed | Owning product. |
-| url | TEXT | NN | Public URL (`/uploads/...`, `/seed/...` or Cloudinary). |
+| url | TEXT | NN | Public URL: `/media/...` (local uploads), `/seed/...` (demo data), or a Vercel Blob / Cloudinary URL. |
 | alt | TEXT | nullable | Alternative text (defaults to the product name). |
 | sortOrder | INTEGER | NN, default 0 | Gallery order; the lowest is the main image. |
 

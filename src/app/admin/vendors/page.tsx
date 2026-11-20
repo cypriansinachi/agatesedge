@@ -87,7 +87,7 @@ async function VendorsContent({ searchParams }: PageProps<"/admin/vendors">) {
                   </TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody className="stagger">
+              <TableBody>
                 {data.rows.map((v) => (
                   <TableRow key={v.id}>
                     <TableCell>

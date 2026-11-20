@@ -27,6 +27,8 @@ export async function GET() {
     databaseLatencyMs: Date.now() - started,
     counts,
     appUrl: appUrl(),
+    // Better Auth refuses to start in production without a real secret, which breaks every page.
+    authSecret: (process.env.BETTER_AUTH_SECRET ?? "").length >= 32 ? "configured" : "missing",
     payments: paymentsSimulated() ? "simulated" : flw.secretKey ? "flutterwave" : "flutterwave (not configured)",
     webhookSecretConfigured: Boolean(flw.secretHash),
     storage: onVercel() && storageDriver() === "local" ? "not configured (connect a Vercel Blob store)" : storageDriver(),

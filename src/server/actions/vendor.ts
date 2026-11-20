@@ -152,7 +152,7 @@ export async function shipOrderAction(_prev: ActionResult, formData: FormData): 
     if (!parsed.success) return parsed.result;
     await shipVendorOrder({ kind: "vendor", userId: user.id, vendorId: vendor.id }, parsed.data);
     refresh();
-    return { ok: true, message: "Marked as shipped — the customer has been notified" };
+    return { ok: true, message: "Marked as shipped. The customer has been notified." };
   });
 }
 

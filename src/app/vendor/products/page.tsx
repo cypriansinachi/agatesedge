@@ -114,7 +114,7 @@ async function ProductsTable({ searchParams }: PageProps<"/vendor/products">) {
                 <SortHead table={table} column="updated">Updated</SortHead>
               </TableRow>
             </TableHeader>
-            <TableBody className="stagger">
+            <TableBody>
               {rows.map((p) => (
                 <TableRow key={p.id}>
                   <TableCell>

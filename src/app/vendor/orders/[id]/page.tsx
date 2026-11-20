@@ -13,7 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, pluralize } from "@/lib/format";
 import { bpsToPercent, formatNaira } from "@/lib/money";
 import { requireVendor } from "@/lib/rbac";
 import { deliverOrderAction, shipOrderAction, vendorCancelOrderAction } from "@/server/actions/vendor";
@@ -110,7 +110,7 @@ async function VendorOrder({ params }: PageProps<"/vendor/orders/[id]">) {
                 fields={{ vendorOrderId: vo.id }}
                 confirm={{
                   title: "Mark as delivered?",
-                  description: `Only do this once the courier confirms delivery. Your earnings become withdrawable after ${settings.holdDays} day(s).`,
+                  description: `Only do this once the courier confirms delivery. Your earnings become withdrawable after ${pluralize(settings.holdDays, "day")}.`,
                   confirmLabel: "Mark delivered",
                 }}
               >
@@ -139,7 +139,7 @@ async function VendorOrder({ params }: PageProps<"/vendor/orders/[id]">) {
         </Alert>
       )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
           <Card>
             <CardHeader>

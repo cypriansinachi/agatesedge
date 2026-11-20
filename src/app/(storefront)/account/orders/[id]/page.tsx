@@ -79,7 +79,7 @@ async function OrderDetail({ params }: PageProps<"/account/orders/[id]">) {
         </Alert>
       )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_300px]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_300px]">
         <div className="space-y-4">
           {order.vendorOrders.map((vo, idx) => (
             <Card key={vo.id}>
@@ -141,7 +141,7 @@ async function OrderDetail({ params }: PageProps<"/account/orders/[id]">) {
                 {vo.cancelReason && (
                   <p className="text-destructive text-sm">
                     Cancelled: {vo.cancelReason}
-                    {vo.refundRequired ? " — a refund is being processed." : ""}
+                    {vo.refundRequired ? ". A refund is being processed." : ""}
                   </p>
                 )}
                 <OrderTimeline status={vo.status} events={vo.events} />

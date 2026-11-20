@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, pluralize } from "@/lib/format";
 import { formatNaira } from "@/lib/money";
 import { requireVendor } from "@/lib/rbac";
 import { parseTableQuery } from "@/lib/table";
@@ -67,9 +67,9 @@ async function Earnings({ searchParams }: PageProps<"/vendor/earnings">) {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiCard label="Available to withdraw" value={formatNaira(balances.availableKobo)} icon={<Wallet />} tone="success" />
-        <KpiCard label="On hold" value={formatNaira(balances.pendingKobo)} hint={`Released ${settings.holdDays} day(s) after delivery`} icon={<Clock />} tone="warning" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard label="Available to withdraw" value={formatNaira(balances.availableKobo)} icon={<Wallet />} />
+        <KpiCard label="On hold" value={formatNaira(balances.pendingKobo)} hint={`Released ${pluralize(settings.holdDays, "day")} after delivery`} icon={<Clock />} tone="warning" />
         <KpiCard label="Lifetime net earnings" value={formatNaira(balances.lifetimeNetKobo)} hint="Sales − commission − reversals" icon={<TrendingUp />} />
         <KpiCard label="Paid out" value={formatNaira(balances.paidOutKobo)} hint={balances.inFlightPayoutKobo ? `${formatNaira(balances.inFlightPayoutKobo)} in progress` : undefined} icon={<Landmark />} />
       </div>
@@ -96,7 +96,7 @@ async function Earnings({ searchParams }: PageProps<"/vendor/earnings">) {
                 <SortHead table={table} column="amount" align="right">Amount</SortHead>
               </TableRow>
             </TableHeader>
-            <TableBody className="stagger">
+            <TableBody>
               {ledger.rows.map((e) => {
                 const available = e.availableAt && e.availableAt <= now;
                 return (

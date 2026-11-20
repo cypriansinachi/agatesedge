@@ -40,32 +40,32 @@ async function Result({ searchParams }: PageProps<"/checkout/result">) {
 
   const content = {
     paid: {
-      icon: <CheckCircle2 className="size-14 text-emerald-600 dark:text-emerald-400" />,
+      icon: <CheckCircle2 className="size-10 text-emerald-600 dark:text-emerald-400" />,
       title: "Payment successful!",
       body: `Thank you! Order ${order?.orderNumber ?? ""} is confirmed. Each seller will ship your items and you can track every shipment from your orders page.`,
     },
     failed: {
-      icon: <XCircle className="text-destructive size-14" />,
+      icon: <XCircle className="text-destructive size-10" />,
       title: "Payment failed",
       body: "Your payment was not completed. No money was taken. You can try again.",
     },
     cancelled: {
-      icon: <XCircle className="text-muted-foreground size-14" />,
+      icon: <XCircle className="text-muted-foreground size-10" />,
       title: "Payment cancelled",
-      body: "You cancelled the payment. Your order is saved — you can pay whenever you're ready.",
+      body: "You cancelled the payment. Your order is saved and you can pay whenever you're ready.",
     },
     pending: {
-      icon: <Clock className="size-14 text-amber-500" />,
+      icon: <Clock className="size-10 text-amber-500" />,
       title: "Confirming your payment…",
       body: "We're waiting for confirmation from the payment provider. This usually takes a few seconds.",
     },
     error: {
-      icon: <XCircle className="text-destructive size-14" />,
+      icon: <XCircle className="text-destructive size-10" />,
       title: "Something went wrong",
       body: "We couldn't find that payment. If you were charged, contact support with your order number.",
     },
   }[view as "paid" | "failed" | "cancelled" | "pending" | "error"] ?? {
-    icon: <XCircle className="text-destructive size-14" />,
+    icon: <XCircle className="text-destructive size-10" />,
     title: "Something went wrong",
     body: "Please check your orders page.",
   };

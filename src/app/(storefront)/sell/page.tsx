@@ -1,4 +1,4 @@
-import { BarChart3, CheckCircle2, Clock, Package, ShieldAlert, Wallet, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, ShieldAlert, XCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { formatDate } from "@/lib/format";
+import { formatDate, pluralize } from "@/lib/format";
 import { bpsToPercent } from "@/lib/money";
 import { getCurrentUser, getVendorProfileByUserId } from "@/lib/rbac";
 import { NIGERIAN_STATES } from "@/lib/validators/common";
@@ -24,27 +24,40 @@ export const metadata: Metadata = { title: "Sell on Agatesedge" };
 export default function SellPage() {
   return (
     <div className="container-page space-y-10 py-10">
-      <section className="grid items-center gap-8 md:grid-cols-2">
+      <section className="grid grid-cols-1 gap-10 border-b pb-10 lg:grid-cols-[1fr_1.1fr]">
         <div className="space-y-4">
-          <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Sell electronics to customers across Nigeria</h1>
-          <p className="text-muted-foreground text-lg">
-            Open a Agatesedge store, list your products and get paid securely. We handle payments, order routing and buyer trust.
+          <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Sell on Agatesedge</h1>
+          <p className="text-muted-foreground max-w-lg text-lg">
+            Reach buyers of electrical, networking and electronic products across Nigeria. You list and ship your stock; we take
+            the payment and pay you once the buyer has received their order.
           </p>
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <ol className="space-y-5">
           {[
-            { icon: Package, title: "Catalog & inventory", body: "Products with specs, images and low-stock alerts." },
-            { icon: BarChart3, title: "Sales analytics", body: "Revenue charts, top products and order queue." },
-            { icon: Wallet, title: "Fast payouts", body: "Withdraw earnings straight to your bank account." },
-            { icon: CheckCircle2, title: "Verified badge", body: "Approved stores earn customer trust." },
-          ].map(({ icon: Icon, title, body }) => (
-            <div key={title} className="rounded-xl border p-4">
-              <Icon className="text-primary mb-2 size-5" />
-              <p className="font-medium">{title}</p>
-              <p className="text-muted-foreground text-sm">{body}</p>
-            </div>
+            {
+              title: "Apply for a store",
+              body: "Tell us about your business and add the bank account you want to be paid into. An administrator reviews every application.",
+            },
+            {
+              title: "List your products",
+              body: "Add photos, prices, stock levels and specifications. You get alerts when stock runs low.",
+            },
+            {
+              title: "Ship orders and get paid",
+              body: "Orders appear in your dashboard with the delivery address. After delivery, your earnings become available to withdraw.",
+            },
+          ].map((step, i) => (
+            <li key={step.title} className="flex gap-4">
+              <span className="text-muted-foreground grid size-8 shrink-0 place-items-center rounded-full border text-sm font-medium tabular-nums">
+                {i + 1}
+              </span>
+              <div className="space-y-0.5 pt-1">
+                <p className="font-medium">{step.title}</p>
+                <p className="text-muted-foreground text-sm">{step.body}</p>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
       <Suspense fallback={<Skeleton className="mx-auto h-96 max-w-3xl" />}>
         <SellContent />
@@ -133,7 +146,7 @@ async function SellContent() {
         <CardTitle>Vendor application</CardTitle>
         <CardDescription>
           Tell us about your business. Platform commission is {bpsToPercent(settings.commissionBps)}% per sale; earnings become withdrawable{" "}
-          {settings.holdDays} day(s) after delivery.
+          {pluralize(settings.holdDays, "day")} after delivery.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -145,7 +158,7 @@ async function SellContent() {
           </Alert>
         )}
         <ActionForm action={applyAsVendorAction} className="space-y-8">
-          <fieldset className="grid gap-4 sm:grid-cols-2">
+          <fieldset className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <legend className="mb-3 font-semibold">Store details</legend>
             <FormField name="storeName" label="Store name" required>
               <Input id="storeName" name="storeName" defaultValue={profile?.storeName} required minLength={3} />
@@ -157,7 +170,7 @@ async function SellContent() {
               <Textarea id="description" name="description" rows={3} defaultValue={profile?.description ?? ""} />
             </FormField>
           </fieldset>
-          <fieldset className="grid gap-4 sm:grid-cols-2">
+          <fieldset className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <legend className="mb-3 font-semibold">Contact & location</legend>
             <FormField name="businessEmail" label="Business email" required>
               <Input id="businessEmail" name="businessEmail" type="email" defaultValue={profile?.businessEmail ?? user.email} required />

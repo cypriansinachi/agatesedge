@@ -9,7 +9,7 @@ export default function StorefrontLayout({ children }: { children: React.ReactNo
       {paymentsSimulated() && (
         <div className="bg-amber-100 px-4 py-1.5 text-center text-xs font-medium text-amber-900 dark:bg-amber-500/15 dark:text-amber-200">
           <FlaskConical className="mr-1 inline size-3.5 align-[-2px]" />
-          Test mode — payments are simulated and no real money is charged.
+          Test mode: payments are simulated and no real money is charged.
         </div>
       )}
       <SiteHeader />

@@ -21,7 +21,7 @@ const OUT = path.join(__dirname, "..", "..", "docs", "screenshots");
 const SHOT_CSS = "nextjs-portal{display:none!important}[data-sonner-toaster]{display:none!important}";
 
 test.describe.configure({ mode: "serial" });
-// Light theme (the app follows the OS setting by default) and no entrance animations, for stable images.
+// Light theme (the app default) and no entrance animations, for stable images.
 test.use({ colorScheme: "light", reducedMotion: "reduce", actionTimeout: 30_000 });
 
 /** Shared between the serial tests: the order placed in the customer journey. */
@@ -79,7 +79,7 @@ test.beforeEach(() => {
 test("public storefront", async ({ page }) => {
   await page.goto("/");
   await heading(page, "Shop by category");
-  await heading(page, "Featured picks");
+  await heading(page, "Featured products");
   await shot(page, "home");
 
   await page.goto("/sign-in");
@@ -383,9 +383,11 @@ test.describe("dark mode", () => {
   test.use({ colorScheme: "dark" });
 
   test("dark theme screens", async ({ page }) => {
+    // Light is the default theme, so choose dark explicitly (as a user would).
+    await page.addInitScript(() => window.localStorage.setItem("theme", "dark"));
     await page.goto("/");
     await heading(page, "Shop by category");
-    await heading(page, "Featured picks");
+    await heading(page, "Featured products");
     await shot(page, "home-dark");
 
     await signIn(page, "vendor1@demo.test");

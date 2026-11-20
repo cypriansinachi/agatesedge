@@ -59,7 +59,7 @@ Sign in with the demonstration accounts listed in [06-user-manual.md §6.1.1](06
   docker compose exec postgres createdb -U voltmart voltmart_test
   ```
 
-- **Seeding is destructive.** `pnpm db:seed` truncates every table before inserting the demonstration data, and writes product images to `public/seed/products/`. Use `pnpm db:reset` to drop, re-migrate and re-seed in one step.
+- **Seeding is destructive.** `pnpm db:seed` truncates every table before inserting the demonstration data. Demo products use the freely licensed photos committed in `public/seed/photos/` (credited on `/credits`); any product without a photo gets a plain placeholder written to `public/seed/products/`. Use `pnpm db:reset` to drop, re-migrate and re-seed in one step.
 - **Useful scripts.**
 
   | Script | Command | Purpose |
@@ -265,7 +265,7 @@ Use any SMTP relay (for example the SMTP service of a transactional email provid
 
 ### 7.5.8 Self-hosting alternative
 
-Agatesedge also runs on any server with Node.js 22 and PostgreSQL 16: set the environment variables, then run `pnpm install`, `pnpm db:deploy`, `pnpm db:bootstrap`, `pnpm build` and `pnpm start` behind an HTTPS reverse proxy. With a persistent disk, `STORAGE_DRIVER="local"` works, and `public/uploads` must be persisted and backed up.
+Agatesedge also runs on any server with Node.js 22 and PostgreSQL 16: set the environment variables, then run `pnpm install`, `pnpm db:deploy`, `pnpm db:bootstrap`, `pnpm build` and `pnpm start` behind an HTTPS reverse proxy. With a persistent disk, `STORAGE_DRIVER="local"` works: images are saved to `UPLOAD_DIR` (default `uploads/` in the project folder) and served at `/media/…`; persist and back up that directory.
 
 ### 7.5.9 Production checklist
 
@@ -303,8 +303,9 @@ Agatesedge also runs on any server with Node.js 22 and PostgreSQL 16: set the en
 | `SMTP_PORT` | No | `1025` | SMTP port (Mailpit uses 1025; 465 enables implicit TLS). |
 | `SMTP_USER`, `SMTP_PASS` | No | (empty) | SMTP credentials; authentication is used only when `SMTP_USER` is set. |
 | `EMAIL_FROM` | No | `Agatesedge <no-reply@agatesedge.test>` | Sender address of transactional emails. |
-| `STORAGE_DRIVER` | No | (auto) | `local`, `vercel-blob` or `cloudinary`. When empty: Vercel Blob if `BLOB_READ_WRITE_TOKEN` is set, otherwise local disk (development only; refused on Vercel). |
+| `STORAGE_DRIVER` | No | (auto) | `local`, `vercel-blob` or `cloudinary`. When empty: Vercel Blob if `BLOB_READ_WRITE_TOKEN` is set, otherwise local disk (`UPLOAD_DIR`; refused on Vercel). |
 | `BLOB_READ_WRITE_TOKEN` | On Vercel (automatic) | — | Added when a Vercel Blob store is connected to the project. |
+| `UPLOAD_DIR` | No | `uploads/` | Folder for the local storage driver (self-hosting); files are served at `/media/<folder>/<file>`. |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | When `STORAGE_DRIVER=cloudinary` | (from the Cloudinary dashboard) | Credentials for signed image uploads. |
 | `NODE_ENV` | Set automatically | `development` / `production` | Enables authentication rate limiting and reduces logging in production. |
 | `MERMAID_CLI_VERSION`, `MERMAID_SCALE`, `MERMAID_SIZE`, `MERMAID_NO_SANDBOX` | No | — | Options for `pnpm docs:diagrams` only (§7.4). |

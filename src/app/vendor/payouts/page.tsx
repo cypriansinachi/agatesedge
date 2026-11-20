@@ -54,7 +54,7 @@ async function Payouts({ searchParams }: PageProps<"/vendor/payouts">) {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
@@ -136,7 +136,7 @@ async function Payouts({ searchParams }: PageProps<"/vendor/payouts">) {
                 <SortHead table={table} column="amount" align="right">Amount</SortHead>
               </TableRow>
             </TableHeader>
-            <TableBody className="stagger">
+            <TableBody>
               {payouts.map((p) => (
                 <TableRow key={p.id}>
                   <TableCell className="font-mono text-xs">{p.reference}</TableCell>

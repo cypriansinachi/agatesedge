@@ -55,7 +55,7 @@ To sign out, open the account menu (your initials in the top-right corner) and c
 
 ### 6.1.3 Light and dark theme
 
-Agatesedge follows your device's light or dark setting by default. To choose a theme yourself, click the sun/moon button (**Change theme**) in the storefront header, in the top bar of the Vendor Center or administration console, or on the sign-in page, and pick **Light**, **Dark** or **System**. Your choice is remembered on this device. If your device is set to reduce motion, Agatesedge turns off its animations.
+Agatesedge opens in the light theme. To change it, click the sun/moon button (**Change theme**) in the storefront header, in the top bar of the Vendor Center or administration console, or on the sign-in page, and pick **Light**, **Dark** or **System**. Your choice is remembered on this device. If your device is set to reduce motion, Agatesedge turns off its animations.
 
 ![Home page in the dark theme](screenshots/home-dark.png)
 
@@ -91,7 +91,7 @@ The page address contains the table settings, so you can bookmark or share a vie
 
 ### 6.2.1 Browsing the catalogue
 
-1. Open the home page. It shows the category bar, **Shop by category** tiles and the product rails **Featured picks**, **Deals & discounts**, **Best sellers** and **New arrivals**.
+1. Open the home page. It shows the department bar (with **More** for the remaining departments), a category list beside the main banner, **Shop by category** tiles and the product rails **Featured products**, **Price drops**, **Best sellers** and **New in stock**.
 2. Click a category (for example **Laptops & Computers**) to see all of its products, including those in its sub-categories.
 
 ![Home page](screenshots/home.png)
@@ -366,7 +366,7 @@ Sign in as `admin@demo.test` to open the administration console at `/admin`. The
 
 1. Open **Products** and filter by status (for example pending review); search by **Product or store name**.
 2. Click **Approve** to publish a product, or **Reject** to send it back with a reason (**Reject product**); the vendor sees the reason and can resubmit.
-3. Click the star in the **Featured** column to feature a live product in the home page's **Featured picks** (or remove it).
+3. Click the star in the **Featured** column to feature a live product in the home page's **Featured products** (or remove it).
 4. Click a product (or **View**) to see its images, description, specifications, pricing and inventory, vendor and performance. On a live product, **Take down** removes it from the shop with a reason (**Take down listing**); **Feature** / **Unfeature** and **View on store** are also available.
 
 Only products waiting for review (or previously rejected) can be approved, and only waiting or live products can be rejected.

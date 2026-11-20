@@ -18,7 +18,7 @@ export function ProductGallery({
   return (
     <div className="space-y-3">
       <ViewTransition name={`product-${productId}`} share="product-morph" default="none">
-        <ProductImage src={current?.url} alt={current?.alt ?? name} className="rounded-2xl border" sizes="(max-width: 768px) 100vw, 50vw" priority />
+        <ProductImage src={current?.url} alt={current?.alt ?? name} className="rounded-lg border" sizes="(max-width: 768px) 100vw, 50vw" priority />
       </ViewTransition>
       {images.length > 1 && (
         <div className="grid grid-cols-5 gap-2">

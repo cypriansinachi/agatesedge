@@ -106,7 +106,7 @@ async function ProductsContent({ searchParams }: PageProps<"/admin/products">) {
                   </TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody className="stagger">
+              <TableBody>
                 {data.rows.map((p) => {
                   const canFeature = p.status === "ACTIVE" || p.isFeatured;
                   return (

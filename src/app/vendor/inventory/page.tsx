@@ -81,7 +81,7 @@ async function Inventory({ searchParams }: PageProps<"/vendor/inventory">) {
                 <SortHead table={table} column="stock" align="right">In stock</SortHead>
               </TableRow>
             </TableHeader>
-            <TableBody className="stagger">
+            <TableBody>
               {visible.map((p) => {
                 const level = p.stockQty === 0 ? "out" : p.stockQty <= p.lowStockThreshold ? "low" : "ok";
                 return (

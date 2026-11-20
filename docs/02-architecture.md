@@ -75,7 +75,7 @@ flowchart TB
   PG[("PostgreSQL 16")]
   FLW["Flutterwave API v3"]
   SMTP["SMTP server<br/>Mailpit in development"]
-  OBJ["Object storage<br/>Vercel Blob, Cloudinary or public/uploads"]
+  OBJ["Object storage<br/>Vercel Blob, Cloudinary or local uploads/"]
 
   CC -->|"form submit (POST)"| Actions
   HTML -->|"GET"| Proxy
@@ -129,7 +129,7 @@ The table lists every page and Route Handler in `src/app`. Route groups in paren
 
 | Area | Route | Purpose | Access |
 |---|---|---|---|
-| Storefront | `/` | Home: hero, category tiles, product rails (featured, deals, best sellers, new arrivals) | Public |
+| Storefront | `/` | Home: category menu, main banner and promotions, service strip, photo category tiles, product rails (featured, price drops, best sellers, new in stock) | Public |
 | | `/products` | Catalogue with keyword search (`?q=`), filters, sorting and pagination | Public |
 | | `/category/[slug]` | Category listing including its sub-categories | Public |
 | | `/products/[slug]` | Product detail: gallery, specifications, vendor, reviews, related products | Public |
@@ -178,7 +178,7 @@ The table lists every page and Route Handler in `src/app`. Route groups in paren
 
 `next.config.ts` enables **Cache Components** (`cacheComponents: true`) and **Partial Prefetching** (`partialPrefetching: true`). With Cache Components, every route is rendered using **Partial Prerendering (PPR)**: at build time Next.js prerenders a *static shell* for each route, consisting of everything that does not depend on the request (layout, navigation frame, headings and the fallback UI of each `<Suspense>` boundary). Anything that needs request data (cookies, `searchParams`, the current user) or live database data is placed inside a `<Suspense>` boundary and rendered at request time.
 
-For example, the home page (`src/app/(storefront)/page.tsx`) renders the hero section statically and wraps `CategoryTiles` and `HomeRails` in `<Suspense>` with skeleton fallbacks. These components first call `connection()` (marking them as request-time work, so the build never needs a database connection) and then read **cached read models** from `src/server/queries/cached.ts`, which are functions marked with the `"use cache"` directive, a `cacheLife` profile and a `cacheTag`:
+For example, the home page (`src/app/(storefront)/page.tsx`) renders the banner and promotions statically and wraps `CategoryMenu`, `CategoryTiles` and `HomeRails` in `<Suspense>` with skeleton fallbacks. These components first call `connection()` (marking them as request-time work, so the build never needs a database connection) and then read **cached read models** from `src/server/queries/cached.ts`, which are functions marked with the `"use cache"` directive, a `cacheLife` profile and a `cacheTag`:
 
 | Cached function | Lifetime profile | Tag | Invalidated by |
 |---|---|---|---|
@@ -341,7 +341,7 @@ flowchart LR
 
   subgraph Host["Developer machine"]
     Next["next dev (Turbopack)<br/>port 3000"]
-    Up["public/uploads<br/>local storage driver"]
+    Up["uploads/ (served at /media)<br/>local storage driver"]
     Tun["cloudflared or ngrok tunnel<br/>(only for real webhooks)"]
     subgraph Docker["Docker Compose"]
       PG[("postgres:16-alpine<br/>host port 5433<br/>databases voltmart, voltmart_test")]
@@ -378,7 +378,7 @@ When `PAYMENTS_SIMULATED=true`, the Flutterwave box and the tunnel are not neede
 | Authentication | **Better Auth** with the `admin` plugin | Auth.js (NextAuth), Clerk, hand-written sessions | Self-hosted (no per-user fees, data stays in the project database); email/password with secure defaults (scrypt hashing, signed `httpOnly` cookies, rate limiting); the admin plugin adds `role` and ban fields and blocks banned users at sign-in; integrates with Server Actions via `nextCookies()`. |
 | Validation | **Zod 4** | Yup, Joi, manual checks | Schemas shared between forms and Server Actions; type inference removes duplicate type declarations; transformations (for example, naira text to integer kobo) are part of the schema. |
 | Theming | **next-themes** (class strategy) with CSS custom-property tokens | Hand-written theme context, CSS `prefers-color-scheme` only | Light/dark/system switching without a flash of the wrong theme on load, preference stored per device, OS setting respected by default. |
-| Fonts | **next/font** with Inter, Plus Jakarta Sans and JetBrains Mono | Linking Google Fonts directly | Fonts are self-hosted at build time (no third-party request at runtime, no layout shift) and exposed as CSS variables. |
+| Fonts | **next/font** with IBM Plex Sans and IBM Plex Mono | Linking Google Fonts directly | Fonts are self-hosted at build time (no third-party request at runtime, no layout shift) and exposed as CSS variables. |
 | UI | **Tailwind CSS v4 + shadcn/ui** (Radix primitives), lucide icons, Sonner toasts | Bootstrap, Material UI | Accessible, unstyled primitives with keyboard and screen-reader support; components are copied into the project and can be adapted; utility CSS keeps styling consistent and the CSS bundle small. |
 | Charts | **Recharts** | Chart.js, ECharts | React-native declarative API, adequate for dashboard line and bar charts, integrates with shadcn chart styling. |
 | Payments | **Flutterwave v3** (test mode) | Paystack, Interswitch, Stripe | Supports NGN card, bank transfer and USSD in one hosted checkout; provides the bank list, account-name resolution and Transfers APIs needed for vendor onboarding and payouts in a single provider; free test mode. Stripe does not support Nigerian merchant accounts. |
@@ -497,17 +497,19 @@ Services throw `AppError` (and its subclasses `NotFoundError` and `ForbiddenErro
 
 ### 2.7.1 Themes
 
-Agatesedge supports **light, dark and system** colour themes. `ThemeProvider` (`src/components/shared/theme.tsx`, built on `next-themes`) toggles a `dark` class on the `<html>` element; it defaults to the operating-system preference and stores an explicit choice in the browser's `localStorage`. All colours are CSS custom properties defined twice in `src/app/globals.css` (under `:root` for light and `.dark` for dark), so components never hard-code colours; status badges have explicit `dark:` variants to stay legible. The `ThemeToggle` menu ("Change theme": Light, Dark, System) appears in the storefront header, the Vendor Center and administration top bars and the authentication pages. Its icons switch purely in CSS, so the server-rendered page never flashes the wrong icon, and theme changes cross-fade.
+Agatesedge supports **light, dark and system** colour themes. `ThemeProvider` (`src/components/shared/theme.tsx`, built on `next-themes`) toggles a `dark` class on the `<html>` element; it defaults to the light theme (users may pick Dark, or System to follow the operating system) and stores the choice in the browser's `localStorage`. All colours are CSS custom properties defined twice in `src/app/globals.css` (under `:root` for light and `.dark` for dark), so components never hard-code colours; status badges have explicit `dark:` variants to stay legible. The `ThemeToggle` menu ("Change theme": Light, Dark, System) appears in the storefront header, the Vendor Center and administration top bars and the authentication pages. Its icons switch purely in CSS, so the server-rendered page never flashes the wrong icon, and theme changes cross-fade.
 
 ### 2.7.2 Typography
 
-Three typefaces are loaded with `next/font` in `src/app/layout.tsx`, which self-hosts them at build time and exposes them as CSS variables: **Inter** (`--font-sans`) for body text and figures, chosen for its clear numerals in prices and tables; **Plus Jakarta Sans** (`--font-display`) for headings; and **JetBrains Mono** (`--font-code`) for order numbers, payment and payout references and other codes.
+Two typefaces from one family are loaded with `next/font` in `src/app/layout.tsx`, which self-hosts them at build time and exposes them as CSS variables. **IBM Plex Sans** (`--font-sans`) is used for all interface text, headings included; it has an engineering character that suits an electrical company and clear tabular numerals for prices and tables. **IBM Plex Mono** (`--font-code`) is used for order numbers, payment and payout references and other codes. Headings use weight 600 rather than heavier display weights, and corners use a small 6 px base radius.
 
 ### 2.7.3 Motion
 
 Motion is used sparingly to show structure and continuity:
 
-- CSS keyframe utilities in `globals.css`: `animate-fade-up` and `animate-pop` for entering content, a `.stagger` class that delays each child slightly so product grids and KPI cards appear in sequence, and `.skeleton-shimmer` for loading placeholders shown by Suspense fallbacks.
+- Route changes cross-fade briefly (0.22 s view transition).
+- `animate-pop` (0.18 s, no overshoot) for the cart count when it changes, and `.skeleton-shimmer` for loading placeholders shown by Suspense fallbacks.
+- Hover states change colour or underline only; cards do not lift, scale or cast large shadows, and lists and tables appear at once rather than animating in.
 - A **view transition** morphs a product's image from its card in a grid to the gallery on the product page, using React's `<ViewTransition>` (`product-card.tsx`, `product-gallery.tsx`).
 - Theme changes cross-fade.
 

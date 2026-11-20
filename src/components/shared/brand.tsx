@@ -6,7 +6,17 @@ import { cn } from "@/lib/utils";
  * a house roof with chimney and a hanging light bulb with red rays.
  * Uses `currentColor` for the blue parts so it adapts to light/dark themes.
  */
-export function BrandMark({ className, title = "Agatesedge" }: { className?: string; title?: string }) {
+export function BrandMark({
+  className,
+  title = "Agatesedge",
+  mono = false,
+}: {
+  className?: string;
+  title?: string;
+  /** Single colour (currentColor), e.g. for watermarks. */
+  mono?: boolean;
+}) {
+  const accent = mono ? "currentColor" : "var(--brand-red)";
   return (
     <svg viewBox="0 0 64 56" role="img" aria-label={title} className={cn("text-primary", className)} fill="none">
       {/* roof + chimney */}
@@ -19,9 +29,9 @@ export function BrandMark({ className, title = "Agatesedge" }: { className?: str
         fill="currentColor"
       />
       {/* filament */}
-      <path d="M28 37.5l1.6-2.4 1.6 2.4 1.6-2.4 1.6 2.4 1.6-2.4" stroke="var(--brand-red)" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M28 37.5l1.6-2.4 1.6 2.4 1.6-2.4 1.6 2.4 1.6-2.4" stroke={mono ? "transparent" : accent} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
       {/* light rays */}
-      <g stroke="var(--brand-red)" strokeWidth="2.2" strokeLinecap="round">
+      <g stroke={accent} strokeWidth="2.2" strokeLinecap="round">
         <path d="M17.5 31.5 14 30.5" />
         <path d="M46.5 31.5 50 30.5" />
         <path d="M18.5 41.5 15.3 43.6" />
@@ -46,11 +56,11 @@ export function Logo({
 }) {
   return (
     <Link href={href} className={cn("group flex items-center gap-2", className)} aria-label="Agatesedge home">
-      <BrandMark className="h-9 w-10 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5" />
+      <BrandMark className="h-9 w-10 shrink-0" />
       <span className="flex flex-col leading-none">
         <span className="font-heading text-primary text-[1.15rem] font-extrabold tracking-tight uppercase">Agatesedge</span>
         {tagline && (
-          <span className="text-brand-red mt-0.5 text-[0.62rem] font-semibold tracking-wide italic">
+          <span className="text-brand-red mt-0.5 text-[0.62rem] font-semibold tracking-wide whitespace-nowrap italic max-sm:hidden">
             Electrical &amp; Electronics Marketplace
           </span>
         )}

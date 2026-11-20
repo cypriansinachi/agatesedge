@@ -105,7 +105,7 @@ async function PayoutsContent({ searchParams }: PageProps<"/admin/payouts">) {
                   </TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody className="stagger">
+              <TableBody>
                 {data.rows.map((p) => (
                   <TableRow key={p.id}>
                     <TableCell>
@@ -175,7 +175,7 @@ async function PayoutsContent({ searchParams }: PageProps<"/admin/payouts">) {
                             title={`Reject payout ${p.reference}`}
                             description="The reserved funds are returned to the vendor's available balance and they are notified."
                             confirmLabel="Reject payout"
-                            placeholder="e.g. Bank account under review — please update your details"
+                            placeholder="e.g. Account name does not match the store owner. Please update your bank details."
                           >
                             <XCircle /> Reject
                           </ReasonDialogButton>

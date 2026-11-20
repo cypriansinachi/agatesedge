@@ -37,7 +37,7 @@ export default function AdminDashboardPage() {
 }
 
 async function AdminDashboard() {
-  const admin = await requireAdmin();
+  await requireAdmin();
   const [dash, recentOrders, recentActivity] = await Promise.all([
     getAdminDashboard(30),
     listAllOrders({ pageSize: 6 }),
@@ -54,7 +54,7 @@ async function AdminDashboard() {
     <div className="space-y-6">
       <PageHeader
         title="Marketplace overview"
-        description={`Welcome back, ${admin.name.split(" ")[0]}. Here's how Agatesedge is doing and what needs your attention.`}
+        description="Queues that need a decision, and how sales are going."
         actions={
           <>
             <Button variant="outline" asChild>
@@ -67,14 +67,13 @@ async function AdminDashboard() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <KpiCard label="GMV" value={formatNairaCompact(kpis.gmvKobo)} hint="Paid & completed orders" icon={<TrendingUp />} />
         <KpiCard
           label="Commission earned"
           value={formatNairaCompact(kpis.commissionKobo)}
           hint={`${takeRate.toFixed(1)}% effective take rate`}
           icon={<Percent />}
-          tone="success"
         />
         <KpiCard label="Paid orders" value={kpis.paidOrders.toLocaleString()} hint="All time" icon={<ShoppingBag />} />
         <KpiCard label="Customers" value={kpis.customers.toLocaleString()} hint="Registered shoppers" icon={<Users />} />
@@ -83,7 +82,7 @@ async function AdminDashboard() {
 
       <section className="space-y-3">
         <h2 className="text-muted-foreground text-sm font-medium">Action needed</h2>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <ActionNeededCard
             href="/admin/vendors?status=PENDING"
             label="Vendor applications"
@@ -116,7 +115,7 @@ async function AdminDashboard() {
       </section>
 
       <SectionCard
-        title="Sales — last 30 days"
+        title="Sales in the last 30 days"
         description={
           <>
             <span className="tabular-nums">{formatNaira(last30.revenue)}</span> fulfilled sales ·{" "}
@@ -127,7 +126,7 @@ async function AdminDashboard() {
         <RevenueChart data={dash.daily} showCommission />
       </SectionCard>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <SectionCard title="Top vendors" description="By product revenue (fulfilled orders)">
           {dash.topVendors.length ? (
             <TopBarChart data={dash.topVendors.map((v) => ({ name: v.storeName, valueKobo: v.revenueKobo }))} />
@@ -144,7 +143,7 @@ async function AdminDashboard() {
         </SectionCard>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <div className="space-y-3 lg:col-span-3">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Recent orders</h2>

@@ -11,8 +11,11 @@ export function FormField({
   children,
   className,
   required,
+  htmlFor,
 }: {
   name: string;
+  /** id of the control the label belongs to (defaults to `name`). */
+  htmlFor?: string;
   label: ReactNode;
   hint?: ReactNode;
   children: ReactNode;
@@ -21,7 +24,7 @@ export function FormField({
 }) {
   return (
     <div className={cn("grid gap-1.5", className)}>
-      <Label htmlFor={name}>
+      <Label htmlFor={htmlFor ?? name}>
         {label}
         {required && <span className="text-destructive">*</span>}
       </Label>

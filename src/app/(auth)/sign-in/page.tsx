@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { SignInForm } from "@/components/auth/auth-forms";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { hasDemoAccounts } from "@/server/queries/demo";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -15,9 +16,13 @@ export default function SignInPage() {
       </CardHeader>
       <CardContent>
         <Suspense fallback={<Skeleton className="h-64" />}>
-          <SignInForm />
+          <SignInFormWithDemo />
         </Suspense>
       </CardContent>
     </Card>
   );
+}
+
+async function SignInFormWithDemo() {
+  return <SignInForm showDemoAccounts={await hasDemoAccounts()} />;
 }

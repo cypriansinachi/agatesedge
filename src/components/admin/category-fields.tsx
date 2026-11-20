@@ -44,7 +44,7 @@ export function CategoryFields({
       <FormField name="description" label="Description">
         <Textarea id="description" name="description" defaultValue={category?.description ?? ""} maxLength={300} rows={2} />
       </FormField>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormField name="icon" label="Icon" hint="Lucide icon name, e.g. Smartphone, Laptop, Cpu">
           <Input id="icon" name="icon" defaultValue={category?.icon ?? ""} maxLength={40} placeholder="Smartphone" />
         </FormField>

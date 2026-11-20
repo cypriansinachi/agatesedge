@@ -77,7 +77,7 @@ async function OrdersContent({ searchParams }: PageProps<"/admin/orders">) {
                   <SortHead table={table} column="placed">Placed</SortHead>
                 </TableRow>
               </TableHeader>
-              <TableBody className="stagger">
+              <TableBody>
                 {data.rows.map((o) => {
                   const refundDue = o.vendorOrders.filter((v) => v.refundRequired).length;
                   return (

@@ -97,7 +97,7 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("animate-fade-up flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
+    <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         {description && <p className="text-muted-foreground text-sm">{description}</p>}
@@ -119,8 +119,8 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-14 text-center">
-      {icon && <div className="text-muted-foreground mb-3 [&_svg]:size-10">{icon}</div>}
+    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed px-6 py-14 text-center">
+      {icon && <div className="text-muted-foreground/70 mb-3 [&_svg]:size-8 [&_svg]:stroke-[1.5]">{icon}</div>}
       <h3 className="font-medium">{title}</h3>
       {description && <p className="text-muted-foreground mt-1 max-w-sm text-sm">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -142,27 +142,27 @@ export function KpiCard({
   tone?: "default" | "warning" | "success";
 }) {
   return (
-    <Card className="animate-fade-up py-4 transition-shadow duration-300 hover:shadow-md">
+    <Card className="gap-0 py-4 shadow-none">
       <CardContent className="flex items-start justify-between gap-3 px-4">
-        <div className="space-y-1">
-          <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{label}</p>
-          <p className="text-2xl font-semibold tabular-nums">{value}</p>
-          {hint && <p className="text-muted-foreground text-xs">{hint}</p>}
+        <div className="min-w-0 space-y-1">
+          <p className="text-muted-foreground text-sm">{label}</p>
+          <p className="text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
+          {hint && (
+            <p
+              className={cn(
+                "text-xs",
+                tone === "warning"
+                  ? "text-amber-700 dark:text-amber-400"
+                  : tone === "success"
+                    ? "text-emerald-700 dark:text-emerald-400"
+                    : "text-muted-foreground",
+              )}
+            >
+              {hint}
+            </p>
+          )}
         </div>
-        {icon && (
-          <div
-            className={cn(
-              "grid size-9 place-items-center rounded-lg [&_svg]:size-5",
-              tone === "warning"
-                ? "bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400"
-                : tone === "success"
-                  ? "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
-                  : "bg-primary/10 text-primary",
-            )}
-          >
-            {icon}
-          </div>
-        )}
+        {icon && <div className="text-muted-foreground/70 shrink-0 [&_svg]:size-4">{icon}</div>}
       </CardContent>
     </Card>
   );
@@ -192,5 +192,39 @@ export function SectionCard({
       </div>
       <CardContent>{children}</CardContent>
     </Card>
+  );
+}
+
+/** Store logo, or the store's initials when it has none. */
+export function StoreAvatar({
+  name,
+  logoUrl,
+  className,
+}: {
+  name: string;
+  logoUrl?: string | null;
+  className?: string;
+}) {
+  const initials =
+    name
+      .split(/\s+/)
+      .filter((w) => /^[A-Za-z0-9]/.test(w))
+      .slice(0, 2)
+      .map((w) => w[0]!.toUpperCase())
+      .join("") || "?";
+  return (
+    <span
+      className={cn(
+        "bg-muted text-foreground/80 relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-md border text-sm font-semibold",
+        className,
+      )}
+    >
+      {logoUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element -- vendor logos can come from any configured storage host
+        <img src={logoUrl} alt="" className="absolute inset-0 size-full object-cover" />
+      ) : (
+        initials
+      )}
+    </span>
   );
 }
