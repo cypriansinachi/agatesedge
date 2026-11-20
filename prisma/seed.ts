@@ -1,9 +1,22 @@
 /**
  * Seeds the database with a realistic electronics marketplace:
- * admin, 5 vendors (4 approved, 1 pending), 6 customers, ~70 products,
+ * vendors (approved and pending), customers, products with photos,
  * ~30 historical orders with ledger entries, reviews and payouts.
  *
- * Run with: pnpm db:seed   (or `pnpm db:reset` to recreate everything)
+ * Two modes:
+ *
+ *  pnpm db:seed   (or `pnpm db:reset`)
+ *    Development. EMPTIES EVERY TABLE, then loads everything including the
+ *    admin@demo.test administrator. Refuses to run against a non-local database.
+ *
+ *  tsx prisma/seed.ts --showcase   (run by every Vercel build, see `vercel-build`)
+ *    Live site. Controlled by the SEED_DEMO_DATA environment variable:
+ *      "true"    adds the demo stores, products, orders and reviews, but only to a
+ *                store that has no products and no orders yet. Never deletes
+ *                anything and never creates a demo administrator: the real admin
+ *                from ADMIN_EMAIL stays the only one.
+ *      "remove"  deletes every @demo.test account and everything that belongs to it.
+ *      unset     does nothing.
  */
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
@@ -22,6 +35,8 @@ import { productSvg } from "./product-art";
 import { BRANDS, CATEGORIES, CUSTOMERS, PRODUCTS, REVIEW_SNIPPETS, VENDORS } from "./seed-data";
 
 const PASSWORD = "Password123!";
+const DEMO_EMAIL_DOMAIN = "@demo.test";
+const SHOWCASE = process.argv.includes("--showcase");
 const SETTINGS = {
   commissionBps: 1000,
   holdDays: 3,
@@ -103,17 +118,85 @@ function assertSafeToSeed() {
   }
 }
 
-async function main() {
-  assertSafeToSeed();
-  console.log("Resetting database…");
-  await resetDatabase();
+/**
+ * Deletes every @demo.test account and everything that belongs to it: the demo
+ * stores with their products, payouts and ledger, and every order placed by a demo
+ * customer or containing a demo product (those are test orders). Real accounts,
+ * categories, brands and settings are kept.
+ */
+async function removeDemoData() {
+  const users = await db.user.findMany({ where: { email: { endsWith: DEMO_EMAIL_DOMAIN } }, select: { id: true } });
+  const userIds = users.map((u) => u.id);
+  const vendorIds = (await db.vendorProfile.findMany({ where: { userId: { in: userIds } }, select: { id: true } })).map((v) => v.id);
+  const orders = await db.order.findMany({
+    where: { OR: [{ userId: { in: userIds } }, { vendorOrders: { some: { vendorId: { in: vendorIds } } } }] },
+    select: { id: true, vendorOrders: { select: { id: true } } },
+  });
+  const orderIds = orders.map((o) => o.id);
+  const vendorOrderIds = orders.flatMap((o) => o.vendorOrders.map((vo) => vo.id));
 
-  await db.platformSetting.create({ data: { id: "default", ...SETTINGS, autoApproveProducts: false } });
+  const [ledger, payouts, deletedOrders, audit, deletedUsers] = await db.$transaction([
+    db.ledgerEntry.deleteMany({ where: { OR: [{ vendorId: { in: vendorIds } }, { vendorOrderId: { in: vendorOrderIds } }] } }),
+    db.payout.deleteMany({ where: { vendorId: { in: vendorIds } } }),
+    db.order.deleteMany({ where: { id: { in: orderIds } } }),
+    db.auditLog.deleteMany({ where: { entityId: { in: vendorIds } } }),
+    // cascades to stores, products, images, reviews, addresses, carts and notifications
+    db.user.deleteMany({ where: { id: { in: userIds } } }),
+  ]);
+  console.log(
+    `[demo] removed ${deletedUsers.count} demo accounts, ${vendorIds.length} stores, ${deletedOrders.count} orders, ` +
+      `${payouts.count} payouts, ${ledger.count} ledger entries, ${audit.count} audit entries`,
+  );
+}
+
+async function main() {
+  if (!SHOWCASE) {
+    assertSafeToSeed();
+    console.log("Resetting database…");
+    await resetDatabase();
+    return loadDemoData(false);
+  }
+
+  const mode = process.env.SEED_DEMO_DATA?.trim().toLowerCase();
+  if (mode === "remove") return removeDemoData();
+  if (mode !== "true") {
+    console.log("[demo] SEED_DEMO_DATA is not set, no demo data loaded");
+    return;
+  }
+  const [productCount, orderCount] = await Promise.all([db.product.count(), db.order.count()]);
+  if (productCount > 0 || orderCount > 0) {
+    console.log(`[demo] skipped: the store already has ${productCount} products and ${orderCount} orders (demo data is only added to an empty store)`);
+    return;
+  }
+  // Demo accounts without products or orders are left over from an interrupted load.
+  if (await db.user.count({ where: { email: { endsWith: DEMO_EMAIL_DOMAIN } } })) await removeDemoData();
+  try {
+    await loadDemoData(true);
+  } catch (error) {
+    // Leave no half-loaded demo behind, so the next deployment can try again.
+    console.error("[demo] loading failed, removing the partial demo data");
+    await removeDemoData();
+    throw error;
+  }
+}
+
+async function loadDemoData(showcase: boolean) {
+  const settings = showcase
+    ? await db.platformSetting.upsert({ where: { id: "default" }, create: { id: "default", ...SETTINGS }, update: {} })
+    : await db.platformSetting.create({ data: { id: "default", ...SETTINGS, autoApproveProducts: false } });
+  const pricing = {
+    defaultCommissionBps: settings.commissionBps,
+    shippingFeeKobo: settings.shippingFeeKobo,
+    freeShippingMinKobo: settings.freeShippingMinKobo,
+  };
 
   // ---------------------------------------------------------------- users
   console.log("Creating users…");
   const now = new Date();
-  const adminId = await createUser("Platform Admin", "admin@demo.test", "admin", subDays(now, 120));
+  // The live site keeps its real administrator (from ADMIN_EMAIL) and never gets a demo one.
+  const adminId = showcase
+    ? ((await db.user.findFirst({ where: { role: "admin" }, orderBy: { createdAt: "asc" }, select: { id: true } }))?.id ?? null)
+    : await createUser("Platform Admin", "admin@demo.test", "admin", subDays(now, 120));
 
   const customerIds: string[] = [];
   for (const [i, c] of CUSTOMERS.entries()) {
@@ -127,27 +210,27 @@ async function main() {
   // -------------------------------------------------------------- catalog
   console.log("Creating categories and brands…");
   const categoryBySlug = new Map<string, { id: string; topSlug: string }>();
+  // On a live site the bootstrap has already created these; reuse them.
+  const findOrCreateCategory = async (data: Parameters<typeof db.category.create>[0]["data"] & { slug: string }) =>
+    (await db.category.findUnique({ where: { slug: data.slug }, select: { id: true } })) ??
+    (await db.category.create({ data, select: { id: true } }));
   for (const [i, cat] of CATEGORIES.entries()) {
-    const parent = await db.category.create({
-      data: {
-        name: cat.name,
-        slug: cat.slug,
-        icon: cat.icon,
-        description: cat.description,
-        sortOrder: i,
-        specTemplate: cat.specTemplate as object[],
-      },
+    const parent = await findOrCreateCategory({
+      name: cat.name,
+      slug: cat.slug,
+      icon: cat.icon,
+      description: cat.description,
+      sortOrder: i,
+      specTemplate: cat.specTemplate as object[],
     });
     categoryBySlug.set(cat.slug, { id: parent.id, topSlug: cat.slug });
     for (const [j, child] of cat.children.entries()) {
-      const c = await db.category.create({
-        data: {
-          name: child.name,
-          slug: child.slug,
-          parentId: parent.id,
-          sortOrder: j,
-          specTemplate: cat.specTemplate as object[],
-        },
+      const c = await findOrCreateCategory({
+        name: child.name,
+        slug: child.slug,
+        parentId: parent.id,
+        sortOrder: j,
+        specTemplate: cat.specTemplate as object[],
       });
       categoryBySlug.set(child.slug, { id: c.id, topSlug: cat.slug });
     }
@@ -155,7 +238,8 @@ async function main() {
 
   const brandIdByName = new Map<string, string>();
   for (const name of BRANDS) {
-    const b = await db.brand.create({ data: { name, slug: slugify(name) } });
+    const slug = slugify(name);
+    const b = (await db.brand.findUnique({ where: { slug }, select: { id: true } })) ?? (await db.brand.create({ data: { name, slug } }));
     brandIdByName.set(name, b.id);
   }
 
@@ -274,7 +358,7 @@ async function main() {
       unitPriceKobo: p.priceKobo,
       quantity: p.priceKobo > nairaToKobo(200_000) ? 1 : between(1, 3),
     }));
-    const quote = quoteCheckout(lines, { defaultCommissionBps: SETTINGS.commissionBps, shippingFeeKobo: SETTINGS.shippingFeeKobo, freeShippingMinKobo: SETTINGS.freeShippingMinKobo }, commissionOverrides);
+    const quote = quoteCheckout(lines, pricing, commissionOverrides);
 
     const paidAt = addMinutes(placedAt, 4);
     const orderNumber = `AE-${format(placedAt, "yyMMdd")}-${String(1000 + i).padStart(6, "S")}`;
@@ -370,7 +454,7 @@ async function main() {
       }
 
       // Ledger
-      const availableAt = status === "DELIVERED" ? releaseDate(deliveredAt, SETTINGS.holdDays) : null;
+      const availableAt = status === "DELIVERED" ? releaseDate(deliveredAt, settings.holdDays) : null;
       await db.ledgerEntry.createMany({
         data: [
           { vendorId: g.vendorId, vendorOrderId: vo.id, type: "SALE_CREDIT", amountKobo: g.subtotalKobo + g.shippingKobo, description: `Sale — order ${orderNumber}`, availableAt, createdAt: paidAt },
@@ -428,7 +512,7 @@ async function main() {
     const agg = await db.ledgerEntry.aggregate({ where: { vendorId: vendor.id, availableAt: { lte: now } }, _sum: { amountKobo: true } });
     const available = agg._sum.amountKobo ?? 0;
     const amount = Math.floor((available * plan.fraction) / 100_000) * 100_000; // round down to ₦1,000
-    if (amount < SETTINGS.minPayoutKobo) continue;
+    if (amount < settings.minPayoutKobo) continue;
     const requestedAt = subDays(now, plan.status === "PAID" ? 4 : 1);
     const payout = await db.payout.create({
       data: {
@@ -463,8 +547,13 @@ async function main() {
   const vendor1 = vendorIdByKey.get("gadgethub")!;
   await db.notification.createMany({
     data: [
-      { userId: adminId, type: "vendor.applied", title: "New vendor application", body: "Sound & Vision Store applied to sell on Agatesedge.", link: "/admin/vendors?status=PENDING" },
-      { userId: adminId, type: "product.review", title: "Product awaiting review", body: 'Gadget Hub Lagos submitted "Samsung Galaxy Z Flip6 256GB".', link: "/admin/products?status=PENDING_REVIEW" },
+      // The live admin's own notifications are left alone (they would outlive `SEED_DEMO_DATA=remove`).
+      ...(adminId && !showcase
+        ? [
+            { userId: adminId, type: "vendor.applied", title: "New vendor application", body: "Sound & Vision Store applied to sell on Agatesedge.", link: "/admin/vendors?status=PENDING" },
+            { userId: adminId, type: "product.review", title: "Product awaiting review", body: 'Gadget Hub Lagos submitted "Samsung Galaxy Z Flip6 256GB".', link: "/admin/products?status=PENDING_REVIEW" },
+          ]
+        : []),
       { userId: vendor1.userId, type: "vendor.approved", title: "Welcome to Agatesedge 🎉", body: "Your store is approved. Start listing products!", link: "/vendor", readAt: subDays(now, 60) },
       { userId: customerIds[0], type: "welcome", title: "Welcome to Agatesedge", body: "Shop genuine electronics from verified Nigerian vendors.", link: "/" },
     ],
@@ -484,12 +573,13 @@ async function main() {
     reviews: await db.review.count(),
     payouts: await db.payout.count(),
   };
-  console.log("Seed complete:", counts);
+  console.log(showcase ? "[demo] demo data loaded:" : "Seed complete:", counts);
   console.log(`\nDemo accounts (password: ${PASSWORD})`);
-  console.log("  admin@demo.test     – administrator");
+  if (!showcase) console.log("  admin@demo.test     – administrator");
   console.log("  vendor1@demo.test   – Gadget Hub Lagos (vendor2–4 also available)");
   console.log("  vendor5@demo.test   – pending vendor application");
   console.log("  customer@demo.test  – customer");
+  if (showcase) console.log("  (administrator: your own ADMIN_EMAIL account; remove the demo with SEED_DEMO_DATA=remove)");
 }
 
 main()

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { SignInForm } from "@/components/auth/auth-forms";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { hasDemoAccounts } from "@/server/queries/demo";
+import { getDemoAccounts } from "@/server/queries/demo";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -24,5 +24,5 @@ export default function SignInPage() {
 }
 
 async function SignInFormWithDemo() {
-  return <SignInForm showDemoAccounts={await hasDemoAccounts()} />;
+  return <SignInForm demoAccounts={await getDemoAccounts()} />;
 }

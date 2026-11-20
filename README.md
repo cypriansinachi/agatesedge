@@ -73,7 +73,7 @@ The app, its API and its database all run on Vercel; the build is configured in 
 5. Deploy. Each build runs `prisma migrate deploy` → `prisma/bootstrap.ts` (creates missing settings, categories, brands and the first admin; never touches existing data) → `next build`.
 6. Open `https://<your-app>/api/health`: `"database": "ok"` confirms the backend and database are connected. Then sign in with `ADMIN_EMAIL`.
 
-The live database starts clean (no demo data). Full guide and production checklist: [`docs/07-deployment.md`](docs/07-deployment.md#75-production-deployment-vercel--neon--vercel-blob).
+The live database starts clean (no demo data). For a demonstration, set `SEED_DEMO_DATA=true` (with `PAYMENTS_SIMULATED=true`) and redeploy to fill the empty store with the demo stores, products and orders; your own admin account stays the only admin. Set it to `remove` before real launch. Full guide and production checklist: [`docs/07-deployment.md`](docs/07-deployment.md#75-production-deployment-vercel--neon--vercel-blob).
 
 ## Limits and known gaps
 

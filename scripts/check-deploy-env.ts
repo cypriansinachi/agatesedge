@@ -33,6 +33,15 @@ if (!isSet("ADMIN_EMAIL") || !isSet("ADMIN_PASSWORD")) {
   warnings.push("ADMIN_EMAIL / ADMIN_PASSWORD are not set, so no administrator account will be created on a new database.");
 }
 
+const demo = env("SEED_DEMO_DATA").toLowerCase();
+if (demo === "true") {
+  warnings.push(
+    "SEED_DEMO_DATA is true: an empty store gets demo stores, products and orders, and the sign-in page offers the demo customer and vendor logins. Set it to remove before real launch.",
+  );
+} else if (demo && demo !== "remove" && demo !== "false") {
+  errors.push(`SEED_DEMO_DATA must be "true", "remove", "false" or unset (it is "${env("SEED_DEMO_DATA")}").`);
+}
+
 if (env("PAYMENTS_SIMULATED") === "true") {
   warnings.push("PAYMENTS_SIMULATED is true: checkout uses the built-in simulator and no real money is taken.");
 } else {

@@ -24,8 +24,9 @@
     "test:e2e": "playwright test --project=e2e",
     "docs:diagrams": "node scripts/render-diagrams.mjs",
     "docs:screenshots": "playwright test --project=docs",
-    "vercel-build": "tsx scripts/check-deploy-env.ts && prisma migrate deploy && tsx prisma/bootstrap.ts && next build",
+    "vercel-build": "tsx scripts/check-deploy-env.ts && prisma migrate deploy && tsx prisma/bootstrap.ts && tsx prisma/seed.ts --showcase && next build",
     "db:bootstrap": "tsx prisma/bootstrap.ts",
+    "db:showcase": "tsx prisma/seed.ts --showcase",
     "test:e2e:fresh": "bash scripts/e2e-fresh-install.sh"
   },
   "dependencies": {

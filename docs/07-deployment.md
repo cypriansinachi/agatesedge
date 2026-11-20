@@ -69,6 +69,7 @@ Sign in with the demonstration accounts listed in [06-user-manual.md §6.1.1](06
   | `pnpm db:deploy` | `prisma migrate deploy` | Apply existing migrations (production, CI) |
   | `pnpm db:seed` | `prisma db seed` → `tsx prisma/seed.ts` | Load demonstration data |
   | `pnpm db:reset` | `prisma migrate reset --force` | Recreate the database and re-seed |
+  | `pnpm db:showcase` | `tsx prisma/seed.ts --showcase` | Add or remove demonstration data on a live database without erasing it, as set by `SEED_DEMO_DATA` (§7.5.6) |
   | `pnpm db:studio` | `prisma studio` | Browse the database in a web UI |
   | `pnpm lint` / `pnpm typecheck` | ESLint / `next typegen && tsc --noEmit` | Static checks |
   | `pnpm build` / `pnpm start` | `next build` / `next start` | Production build and server |
@@ -201,9 +202,10 @@ The repository is ready for Vercel: `vercel.json` sets the build command to `pnp
 
 1. applies pending database migrations (`prisma migrate deploy`, over the direct connection `DATABASE_URL_UNPOOLED`),
 2. runs the **production bootstrap** (`prisma/bootstrap.ts`), which creates any missing platform settings, the standard category tree with specification templates, the brands, and the first administrator from `ADMIN_EMAIL` / `ADMIN_PASSWORD`. It only creates what is missing and never modifies or deletes existing data, so it is safe on every deploy;
-3. builds the application (`next build`).
+3. loads demonstration data **only** when `SEED_DEMO_DATA=true` is set (§7.5.6), and otherwise does nothing;
+4. builds the application (`next build`).
 
-Demo data is **never** loaded in production: `prisma/seed.ts` refuses to run against a production or non-local database unless `ALLOW_DEMO_SEED=true` is set explicitly.
+The destructive development seed (`pnpm db:seed`) never runs in production: it refuses a production or non-local database unless `ALLOW_DEMO_SEED=true` is set explicitly.
 
 ### 7.5.1 Import the project
 
@@ -236,6 +238,7 @@ ADMIN_EMAIL="you@agatesedge.com"
 ADMIN_PASSWORD="<a strong password, 8+ characters>"
 ADMIN_NAME="Agatesedge Admin"
 PAYMENTS_SIMULATED="true"            # demo first; set "false" with real Flutterwave keys before taking orders
+SEED_DEMO_DATA="true"                # optional, for a demonstration: fills an EMPTY store with demo data (§7.5.6)
 FLW_SECRET_KEY="FLWSECK_TEST-..."     # Flutterwave (test keys first, live keys after approval)
 FLW_SECRET_HASH="<random secret hash>"
 # Optional
@@ -254,20 +257,32 @@ EMAIL_FROM="Agatesedge <no-reply@agatesedge.com>"
 3. Sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`, review **Admin → Settings** (commission, hold period, shipping fee, minimum payout), then invite vendors to apply at `/sell`.
 4. When switching to real payments, set `PAYMENTS_SIMULATED="false"`, add the Flutterwave keys, and in the Flutterwave dashboard set the webhook URL to `https://<your-domain>/api/webhooks/flutterwave` with the same secret hash. While the simulator is on, every storefront page shows a "Test mode" banner.
 
-### 7.5.6 Email
+### 7.5.6 Demonstration data on the live site
+
+A new deployment starts with an empty catalogue. For a presentation or project defence, the live site can be filled with the same demonstration data used in development (7 stores, 105 products with photos, 32 orders, reviews and payouts), without touching your real administrator account:
+
+1. Set `SEED_DEMO_DATA="true"` and `PAYMENTS_SIMULATED="true"` in **Settings → Environment Variables**, then **Redeploy**. The build log shows `[demo] demo data loaded`.
+2. Sign in with your own `ADMIN_EMAIL` account: the admin dashboard, orders, payouts and audit log now contain data. No demo administrator is created.
+3. The sign-in page offers the demo **Customer** and **Vendor** logins (password `Password123!`) so visitors can try the customer and vendor areas. Anyone can use them, so treat everything they can see as public.
+
+The data is added only to a store that has **no products and no orders yet**; later deployments print `[demo] skipped` and change nothing, so real data is never overwritten. If loading fails half-way, the partial data is removed and the next deployment tries again.
+
+**Before real launch**, set `SEED_DEMO_DATA="remove"` and redeploy. This deletes every `@demo.test` account with its stores, products, payouts and ledger entries, and every order placed by a demo customer or containing a demo product (those are test orders). Real accounts, categories, brands and platform settings are kept. Afterwards delete the variable (or set it to `false`). Outside Vercel the same steps are `SEED_DEMO_DATA=true pnpm db:showcase` and `SEED_DEMO_DATA=remove pnpm db:showcase`.
+
+### 7.5.7 Email
 
 Use any SMTP relay (for example the SMTP service of a transactional email provider). Set `SMTP_HOST`, `SMTP_PORT` (587 for STARTTLS or 465 for implicit TLS), `SMTP_USER`, `SMTP_PASS` and an `EMAIL_FROM` address on a domain the provider may send for. If `SMTP_HOST` is empty, emails are skipped and in-app notifications still work.
 
-### 7.5.7 Releasing new versions
+### 7.5.8 Releasing new versions
 
 1. Create schema changes in development with `pnpm db:migrate` and commit the generated migration.
 2. Push. The next deployment applies the migration automatically before building; Vercel keeps previous deployments for instant rollback.
 
-### 7.5.8 Self-hosting alternative
+### 7.5.9 Self-hosting alternative
 
 Agatesedge also runs on any server with Node.js 22 and PostgreSQL 16: set the environment variables, then run `pnpm install`, `pnpm db:deploy`, `pnpm db:bootstrap`, `pnpm build` and `pnpm start` behind an HTTPS reverse proxy. With a persistent disk, `STORAGE_DRIVER="local"` works: images are saved to `UPLOAD_DIR` (default `uploads/` in the project folder) and served at `/media/…`; persist and back up that directory.
 
-### 7.5.9 Production checklist
+### 7.5.10 Production checklist
 
 | Check | Why |
 |---|---|
@@ -279,6 +294,7 @@ Agatesedge also runs on any server with Node.js 22 and PostgreSQL 16: set the en
 | `ADMIN_PASSWORD` is strong (and may be removed after the first deploy) | The admin account controls payouts. |
 | Neon backups / point-in-time restore enabled | Orders and ledgers are financial records. |
 | Platform settings reviewed in `/admin/settings` | Commission, hold period, shipping and minimum payout. |
+| Demo data removed (`SEED_DEMO_DATA="remove"`, redeploy, then delete the variable) | Removes the demo stores, test orders and the public demo logins (§7.5.6). |
 
 ---
 
@@ -292,6 +308,7 @@ Agatesedge also runs on any server with Node.js 22 and PostgreSQL 16: set the en
 | `DB_POOL_MAX` | No | `3` on Vercel, `10` locally | Maximum connections per server instance. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | For the first deploy | — | First administrator created by `pnpm db:bootstrap` (runs on every Vercel build). Never overwrites an existing account. |
 | `ALLOW_DEMO_SEED` | No | (unset) | Must be `true` to run the demo seed against a non-local database (it erases all data). |
+| `SEED_DEMO_DATA` | No | (unset) | Live-site demonstration data, applied on each Vercel build (§7.5.6). `true` fills an empty store with demo stores, products and orders (never a demo admin); `remove` deletes all demo accounts and their data; unset or `false` does nothing. |
 | `TEST_DATABASE_URL` | For integration tests | `postgresql://voltmart:voltmart@localhost:5433/voltmart_test?schema=public` | Separate database for the integration test suite. |
 | `BETTER_AUTH_SECRET` | Yes | (32+ random bytes, base64) | Secret used by Better Auth to sign session cookies and tokens. Generate with `openssl rand -base64 32`. |
 | `BETTER_AUTH_URL` | No | `http://localhost:3000` | Base URL of the authentication server. Defaults to the app URL; Vercel deployment URLs are trusted automatically. |

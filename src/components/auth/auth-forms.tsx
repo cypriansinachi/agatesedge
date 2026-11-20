@@ -9,13 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { signInAction, signUpAction } from "@/server/actions/auth";
 
-const DEMO_ACCOUNTS = [
-  { label: "Customer", email: "customer@demo.test" },
-  { label: "Vendor", email: "vendor1@demo.test" },
-  { label: "Admin", email: "admin@demo.test" },
-];
-
-export function SignInForm({ showDemoAccounts = false }: { showDemoAccounts?: boolean }) {
+export function SignInForm({ demoAccounts = [] }: { demoAccounts?: Array<{ label: string; email: string }> }) {
   const next = useSearchParams().get("next") ?? "";
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -34,11 +28,11 @@ export function SignInForm({ showDemoAccounts = false }: { showDemoAccounts?: bo
           Sign in
         </SubmitButton>
       </ActionForm>
-      {showDemoAccounts && (
+      {demoAccounts.length > 0 && (
         <div className="rounded-lg border border-dashed p-3">
           <p className="text-muted-foreground mb-2 text-xs">Demo accounts (password: Password123!)</p>
           <div className="flex flex-wrap gap-2">
-            {DEMO_ACCOUNTS.map((a) => (
+            {demoAccounts.map((a) => (
               <Button
                 key={a.email}
                 type="button"
