@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useRef } from "react";
 import { ActionForm, SubmitButton } from "@/components/shared/action-form";
 import { FormField } from "@/components/shared/form-field";
+import { PasswordInput } from "@/components/shared/password-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { signInAction, signUpAction } from "@/server/actions/auth";
@@ -22,7 +23,7 @@ export function SignInForm({ demoAccounts = [] }: { demoAccounts?: Array<{ label
           <Input ref={emailRef} id="email" name="email" type="email" autoComplete="email" required />
         </FormField>
         <FormField name="password" label="Password">
-          <Input ref={passwordRef} id="password" name="password" type="password" autoComplete="current-password" required />
+          <PasswordInput ref={passwordRef} id="password" name="password" autoComplete="current-password" required />
         </FormField>
         <SubmitButton className="h-10 w-full" pendingText="Signing in…">
           Sign in
@@ -72,10 +73,10 @@ export function SignUpForm() {
           <Input id="email" name="email" type="email" autoComplete="email" required />
         </FormField>
         <FormField name="password" label="Password" hint="At least 8 characters">
-          <Input id="password" name="password" type="password" autoComplete="new-password" required minLength={8} />
+          <PasswordInput id="password" name="password" autoComplete="new-password" required minLength={8} />
         </FormField>
         <FormField name="confirmPassword" label="Confirm password">
-          <Input id="confirmPassword" name="confirmPassword" type="password" autoComplete="new-password" required />
+          <PasswordInput id="confirmPassword" name="confirmPassword" autoComplete="new-password" required />
         </FormField>
         <SubmitButton className="h-10 w-full" pendingText="Creating account…">
           Create account
