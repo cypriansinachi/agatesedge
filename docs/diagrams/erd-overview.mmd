@@ -29,6 +29,15 @@ erDiagram
   VendorOrder |o--o{ LedgerEntry : "generates"
   VendorProfile ||--o{ Payout : "requests"
   Payout |o--o{ LedgerEntry : "reserved by"
+  VendorProfile ||--o{ Service : "offers"
+  Service ||--o{ ServiceRequest : "requested through"
+  VendorProfile ||--o{ ServiceRequest : "receives"
+  User ||--o{ ServiceRequest : "makes"
+  ServiceRequest ||--o{ ServiceMessage : "has thread"
+  User ||--o{ ServiceMessage : "writes"
+  ServiceRequest ||--o| ServiceReview : "reviewed by"
+  Service ||--o{ ServiceReview : "receives"
+  User ||--o{ ServiceReview : "writes"
   Verification {
     String id PK
   }

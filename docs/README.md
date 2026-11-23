@@ -10,12 +10,12 @@ All descriptions are derived from the implemented source code (Next.js 16, TypeS
 
 | File | Contents | Report chapter |
 |---|---|---|
-| [01-requirements.md](01-requirements.md) | Background, problem statement (Nigerian electronics retail context), aim and objectives, scope and limitations, stakeholders and actors, functional requirements FR-01 – FR-51, non-functional requirements NFR-01 – NFR-22, business rules, requirements traceability | Chapter 1 (Introduction: problem statement, aim, objectives, scope); Chapter 3 (System analysis: requirements) |
-| [02-architecture.md](02-architecture.md) | Layered architecture and its justification, architecture diagram, source organisation and route map, request lifecycle (Partial Prerendering and Server Actions), deployment architecture, technology justification, security design, cross-cutting services, user-interface design (themes, typography, motion, URL-driven data tables and CSV export) | Chapter 3 (System design: architecture, security); Chapter 4 (Implementation: tools and technologies) |
-| [03-database.md](03-database.md) | Entity-relationship diagrams, data dictionary of all 24 tables, enumerations, indexes, referential actions, normalisation and deliberate denormalisation, vendor wallet ledger design, seed data | Chapter 3 (Database design) |
-| [04-uml.md](04-uml.md) | Use-case diagrams and descriptions, sequence diagrams (checkout and payment, vendor onboarding, fulfilment and earnings, payouts), activity diagrams, state-machine diagrams, class diagrams, design patterns | Chapter 3 (System modelling) |
-| [05-testing.md](05-testing.md) | Test strategy and levels, environment and test data, automated test design, manual/user-acceptance test cases TC-01 – TC-74 mapped to requirements, requirement coverage matrix, NFR verification, automated test results (UT-01 – UT-22, IT-01 – IT-36, E2E-01 – E2E-14) and defects found | Chapter 4 (Testing and results) |
-| [06-user-manual.md](06-user-manual.md) | Step-by-step guide for customers, vendors and administrators with 54 screenshots (including three in the dark theme), demonstration accounts, troubleshooting | Appendix (User manual) |
+| [01-requirements.md](01-requirements.md) | Background, problem statement (Nigerian electronics retail context), aim and objectives, scope and limitations, stakeholders and actors, functional requirements FR-01 – FR-59, non-functional requirements NFR-01 – NFR-22, business rules, requirements traceability | Chapter 1 (Introduction: problem statement, aim, objectives, scope); Chapter 3 (System analysis: requirements) |
+| [02-architecture.md](02-architecture.md) | Layered architecture and its justification, architecture diagram, source organisation and route map, request lifecycle (Partial Prerendering and Server Actions), deployment architecture, technology justification, security design, cross-cutting services, user-interface design (themes, typography, motion, URL-driven data tables and CSV export), services module | Chapter 3 (System design: architecture, security); Chapter 4 (Implementation: tools and technologies) |
+| [03-database.md](03-database.md) | Entity-relationship diagrams, data dictionary of all 28 tables (including the four services tables), enumerations, indexes, referential actions, normalisation and deliberate denormalisation, vendor wallet ledger design, seed data | Chapter 3 (Database design) |
+| [04-uml.md](04-uml.md) | Use-case diagrams and descriptions, sequence diagrams (checkout and payment, vendor onboarding, fulfilment and earnings, payouts, service requests), activity diagrams, state-machine diagrams (including the service request), class diagrams, design patterns | Chapter 3 (System modelling) |
+| [05-testing.md](05-testing.md) | Test strategy and levels, environment and test data, automated test design, manual/user-acceptance test cases TC-01 – TC-82 mapped to requirements, requirement coverage matrix, NFR verification, automated test results (UT-01 – UT-25, IT-01 – IT-41, E2E-01 – E2E-23) and defects found | Chapter 4 (Testing and results) |
+| [06-user-manual.md](06-user-manual.md) | Step-by-step guide for customers, vendors (including service providers) and administrators with 59 screenshots (including three in the dark theme), demonstration accounts, troubleshooting | Appendix (User manual) |
 | [07-deployment.md](07-deployment.md) | Local installation, Flutterwave test-mode configuration with a webhook tunnel, payment simulator, running tests, rendering diagrams, production deployment to Vercel + Neon + Cloudinary, environment variable reference | Chapter 4 (Implementation: deployment); Appendix (Installation guide) |
 | [diagrams/](diagrams/) | Every Mermaid diagram as a standalone `.mmd` file; rendered PNGs in `diagrams/png/` | Figures for all chapters |
 
@@ -49,6 +49,7 @@ Each Mermaid block in the Markdown documents is preceded by a comment `<!-- diag
 | 3.4 | `erd-catalogue.mmd` | ERD view: catalogue, cart and wishlist |
 | 3.5 | `erd-orders.mmd` | ERD view: orders, payments and reviews |
 | 3.6 | `erd-ledger.mmd` | ERD view: vendor ledger, payouts and settings |
+| 3.7 | `erd-services.mmd` | ERD view: services, requests, messages and reviews |
 | 4.1 | `uc-overview.mmd` | Use-case overview |
 | 4.2 | `uc-customer.mmd` | Customer use cases |
 | 4.3 | `uc-vendor.mmd` | Vendor use cases |
@@ -66,10 +67,12 @@ Each Mermaid block in the Markdown documents is preceded by a comment `<!-- diag
 | 4.15 | `state-product.mmd` | State machine: Product |
 | 4.16 | `class-core.mmd` | Class diagram: transactional core services and domain |
 | 4.17 | `class-management.mmd` | Class diagram: catalogue, onboarding and governance services |
+| 4.18 | `seq-service-request.mmd` | Sequence: service request, quote, acceptance, completion and review |
+| 4.19 | `state-service-request.mmd` | State machine: ServiceRequest |
 
 To regenerate the PNG files run `pnpm docs:diagrams` (see [07-deployment.md §7.4](07-deployment.md#74-rendering-the-documentation-diagrams)). When a diagram is changed, update both the Markdown block and the matching `.mmd` file so that they stay identical.
 
-The user-manual screenshots are in `screenshots/` (54 PNG files, 1440 × 900). They are produced by `tests/e2e/screenshots.spec.ts` (Playwright project `docs`); see [07-deployment.md §7.3](07-deployment.md#73-running-the-tests) to regenerate them.
+The user-manual screenshots are in `screenshots/` (59 PNG files, 1440 × 900). They are produced by `tests/e2e/screenshots.spec.ts` (Playwright project `docs`); see [07-deployment.md §7.3](07-deployment.md#73-running-the-tests) to regenerate them.
 
 ---
 

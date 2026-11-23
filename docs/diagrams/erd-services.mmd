@@ -1,0 +1,82 @@
+erDiagram
+  Service {
+    String id PK
+    String vendorId FK
+    String category "slug from service-categories.ts"
+    String title
+    String slug UK
+    String summary
+    String description
+    ServicePriceType priceType
+    Int priceKobo "nullable"
+    String priceUnit "nullable"
+    String duration "nullable"
+    String[] areas "states covered"
+    ServiceStatus status
+    String statusReason "nullable"
+    Float ratingAvg
+    Int ratingCount
+    Int jobsCompleted
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  ServiceRequest {
+    String id PK
+    String reference UK
+    String serviceId FK
+    String vendorId FK
+    String customerId FK
+    ServiceRequestStatus status
+    String details
+    String address
+    String city
+    String state
+    String contactPhone
+    DateTime preferredDate "nullable"
+    Int quoteKobo "nullable"
+    String quoteNote "nullable"
+    DateTime visitDate "nullable"
+    DateTime quotedAt "nullable"
+    DateTime acceptedAt "nullable"
+    DateTime completedAt "nullable"
+    DateTime closedAt "nullable"
+    String closedBy "nullable"
+    String closeReason "nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  ServiceMessage {
+    String id PK
+    String requestId FK
+    String authorId FK
+    String body
+    DateTime createdAt
+  }
+  ServiceReview {
+    String id PK
+    String requestId FK, UK
+    String serviceId FK
+    String userId FK
+    Int rating "1 to 5"
+    String comment
+    Boolean isHidden
+    DateTime createdAt
+  }
+  VendorProfile {
+    String id PK
+    Int yearsExperience "nullable"
+    String qualifications "nullable"
+  }
+  User {
+    String id PK
+  }
+
+  VendorProfile ||--o{ Service : "offers"
+  Service ||--o{ ServiceRequest : "requested through"
+  VendorProfile ||--o{ ServiceRequest : "receives"
+  User ||--o{ ServiceRequest : "makes"
+  ServiceRequest ||--o{ ServiceMessage : "has thread"
+  User ||--o{ ServiceMessage : "writes"
+  ServiceRequest ||--o| ServiceReview : "reviewed by"
+  Service ||--o{ ServiceReview : "receives"
+  User ||--o{ ServiceReview : "writes"

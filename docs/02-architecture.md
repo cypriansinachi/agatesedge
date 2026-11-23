@@ -21,8 +21,8 @@ The style was chosen for the following reasons:
 |---|---|---|---|---|
 | 1 | Presentation | `src/app/**/page.tsx`, `layout.tsx`, `src/components/**` | React Server Components render pages on the server; Client Components handle interactivity (forms with `useActionState`, charts, menus). No business rules. | Controllers (by submitting forms), cached read models, read-only service queries |
 | 2 | Controllers | `src/server/actions/*.ts` (Server Actions), `src/app/api/**/route.ts` (Route Handlers), `src/proxy.ts` | Authenticate and authorise the caller, validate input with Zod, call one service function, invalidate caches, return a uniform `ActionResult` or HTTP response. Deliberately thin. | Services, `src/lib/rbac.ts`, validators |
-| 3 | Services | `src/server/services/*.service.ts` | Business use cases: checkout, payment confirmation, fulfilment, ledger, payouts, onboarding, moderation, analytics, notifications, audit. Own the database transactions and resource-ownership checks. | Domain, data access, infrastructure adapters, other services |
-| 4 | Domain | `src/server/domain/*.ts` | Pure, deterministic business rules with no I/O: order splitting and commission (`pricing.ts`), shipment state machine and order-status derivation (`order-state.ts`), wallet arithmetic and payout validation (`ledger.ts`), specification templates (`specs.ts`). | `src/lib/money.ts`, `src/lib/errors.ts` only |
+| 3 | Services | `src/server/services/*.service.ts` | Business use cases: checkout, payment confirmation, fulfilment, ledger, payouts, onboarding, moderation, analytics, services (listings and requests), notifications, audit. Own the database transactions and resource-ownership checks. | Domain, data access, infrastructure adapters, other services |
+| 4 | Domain | `src/server/domain/*.ts` | Pure, deterministic business rules with no I/O: order splitting and commission (`pricing.ts`), shipment state machine and order-status derivation (`order-state.ts`), wallet arithmetic and payout validation (`ledger.ts`), specification templates (`specs.ts`), service request state machine (`service-request.ts`). | `src/lib/money.ts`, `src/lib/errors.ts` only |
 | 5 | Data access | `src/lib/db.ts`, `src/generated/prisma` | A single shared Prisma Client (Prisma 7 with the `@prisma/adapter-pg` driver adapter); exposes the transaction client type `Tx` so services can compose operations inside one transaction. | PostgreSQL |
 | 6 | Database | PostgreSQL 16 | Persistent state, constraints, indexes, row locks. | — |
 | — | Infrastructure adapters | `src/lib/flutterwave.ts`, `email.ts`, `storage.ts`, `auth.ts` | Wrap external systems behind small interfaces (`PaymentGateway`, `sendEmail`, `saveImage`, Better Auth). | External services |
@@ -46,7 +46,7 @@ flowchart TB
       Cached["Cached read models<br/>'use cache' + cacheTag"]
     end
     subgraph L2["2. Controller layer"]
-      Actions["Server Actions<br/>auth, shop, vendor, admin"]
+      Actions["Server Actions<br/>auth, shop, vendor, admin, services"]
       Routes["Route Handlers<br/>/api/auth, /api/payments/flutterwave/callback,<br/>/api/webhooks/flutterwave"]
       RBAC["rbac.ts + Zod validators"]
     end
@@ -56,12 +56,14 @@ flowchart TB
       S3["vendor, product, review"]
       S4["admin, analytics, settings"]
       S5["notification, audit"]
+      S6["service-listing, service-request"]
     end
     subgraph L4["4. Domain layer (pure functions)"]
       D1["pricing.ts"]
       D2["order-state.ts"]
       D3["ledger.ts"]
       D4["specs.ts"]
+      D5["service-request.ts"]
     end
     subgraph L5["5. Data access and adapters"]
       Prisma["Prisma Client 7<br/>adapter-pg"]
@@ -133,7 +135,9 @@ The table lists every page and Route Handler in `src/app`. Route groups in paren
 | | `/products` | Catalogue with keyword search (`?q=`), filters, sorting and pagination | Public |
 | | `/category/[slug]` | Category listing including its sub-categories | Public |
 | | `/products/[slug]` | Product detail: gallery, specifications, vendor, reviews, related products | Public |
-| | `/stores/[slug]` | Vendor storefront | Public |
+| | `/stores/[slug]` | Vendor storefront, with the store's services above its products | Public |
+| | `/services` | Services directory: category tiles, category chips, state filter, keyword search (`?category=`, `?state=`, `?q=`) | Public |
+| | `/services/[slug]` | Service detail: price, duration, states covered, description, reviews, provider profile and the request form | Public page; requesting requires sign-in |
 | | `/sell` | Vendor application form, or the application/store status for existing applicants | Public page; applying requires sign-in |
 | | `/cart` | Shopping cart | Signed in |
 | | `/checkout` | Address selection, per-vendor shipment summary, payment | Signed in |
@@ -141,6 +145,7 @@ The table lists every page and Route Handler in `src/app`. Route groups in paren
 | | `/checkout/result` | Payment outcome page after the gateway redirect | Signed in |
 | Customer account | `/account` | Redirects to `/account/orders` | Signed in |
 | | `/account/orders`, `/account/orders/[id]` | Order history; order detail with shipment tracking, delivery confirmation and reviews | Signed in |
+| | `/account/services`, `/account/services/[id]` | Service requests; request detail with progress, quote, accept, cancel, message thread and review | Signed in |
 | | `/account/wishlist` | Saved products | Signed in |
 | | `/account/addresses` | Address book | Signed in |
 | | `/account/notifications` | In-app notifications | Signed in |
@@ -154,10 +159,13 @@ The table lists every page and Route Handler in `src/app`. Route groups in paren
 | | `/vendor/earnings` | Ledger entries and balances | `vendor` |
 | | `/vendor/payouts` | Payout request form and history | `vendor` |
 | | `/vendor/reviews` | Reviews of the vendor's products and replies | `vendor` |
-| | `/vendor/settings` | Store profile and payout bank account | `vendor` |
+| | `/vendor/services`, `/vendor/services/new`, `/vendor/services/[id]` | Service list, create, edit (with pause, resume and delete) | `vendor` |
+| | `/vendor/service-requests`, `/vendor/service-requests/[id]` | Service request inbox; request detail with quote, decline, cancel, complete and message thread | `vendor` |
+| | `/vendor/settings` | Store profile (including years of experience and qualifications) and payout bank account | `vendor` |
 | Administration | `/admin` | Marketplace overview dashboard | `admin` |
 | | `/admin/vendors`, `/admin/vendors/[id]` | Vendor applications and stores: approve, reject, suspend, reinstate, commission override | `admin` |
 | | `/admin/products`, `/admin/products/[id]` | Product moderation (approve, reject, take down) and featuring | `admin` |
+| | `/admin/services` | Service listings (suspend, reinstate) and, under `?view=requests`, all service requests | `admin` |
 | | `/admin/categories`, `/admin/brands` | Catalogue structure and specification templates | `admin` |
 | | `/admin/reviews` | Review moderation (hide and unhide) | `admin` |
 | | `/admin/orders`, `/admin/orders/[id]` | Order oversight: payments, shipments, cancellations, refunds, payment re-verification | `admin` |
@@ -530,3 +538,18 @@ Because the state is in the URL, every view can be bookmarked, shared and reload
 |---|---|---|
 | Vendor Center | Products, inventory, orders, earnings, payouts and reviews (CSV export for products, orders, earnings and payouts) | Earnings: entry type; payouts: status; reviews: rating; orders and products: status; inventory: low stock only |
 | Administration | Vendors, products, orders, payouts, users, reviews, audit log (all with CSV export) | Orders: status and refunds required; users: role; reviews: rating and visibility; audit log: action |
+
+---
+
+## 2.8 Services Module
+
+The services module lets approved vendors (individual engineers, technicians or firms) list installation, repair and maintenance work, and lets customers request a specific provider. It reuses the existing building blocks rather than adding a separate provider type:
+
+- **Providers are vendors.** A service belongs to a `VendorProfile`, so onboarding, administrator approval, suspension and the Vendor Center apply unchanged. Two optional profile fields, `yearsExperience` and `qualifications`, are edited in Store settings and shown on service pages and store pages.
+- **Categories in code.** The eight service categories (`src/lib/service-categories.ts`) carry a name, icon, description and photo (`public/images/services/<slug>.webp`, credited on `/credits`). Services store the category slug, validated by Zod.
+- **Request state machine.** `src/server/domain/service-request.ts` holds one table of rules: which action (`quote`, `decline`, `accept`, `complete`, `cancel`) each party (`customer`, `provider`) may take from which status, and the resulting status. `nextServiceStatus` throws a user-facing error for any other step. The service layer (`service-request.service.ts`) loads the request with an ownership check (`loadForActor`), asks the domain for the next status and applies it with `updateMany({ where: { id, status: <current> } })`; if another change landed first, no row matches and the action is refused. The same optimistic pattern is used for shipments (§2.5.5).
+- **Conversation.** Each request has a message thread (`ServiceMessage`). Sending a quote also posts a message, so the thread is a complete record of what was agreed. Every step and every message notifies the other party in-app (inside the transaction) and by email (after commit), through the existing notification service.
+- **Contact details.** The provider sees the customer's address and phone number from the start, because the customer sends them in the request. The customer sees the provider's phone number and email only after accepting a quote, which keeps first contact on the platform.
+- **No payment or ledger.** The quote amount is recorded but the platform does not take payment for services, charge commission on them or write ledger entries. The customer pays the provider directly when the job is done.
+- **Public visibility.** As for products, only `ACTIVE` services of `APPROVED` vendors are shown (`publicServiceWhere`). A provider can pause a service; an administrator can suspend it with a reason (audited), and a suspended service cannot be resumed by the provider. Service pages are rendered dynamically (no `"use cache"`), so pausing or suspending takes effect immediately.
+

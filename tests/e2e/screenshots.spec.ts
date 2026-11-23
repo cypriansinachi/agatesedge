@@ -376,6 +376,41 @@ test("admin console", async ({ page }) => {
 });
 
 // ---------------------------------------------------------------------------
+// Services (hire an engineer)
+// ---------------------------------------------------------------------------
+
+test("services", async ({ page }) => {
+  await page.goto("/services");
+  await heading(page, "Hire an engineer");
+  await shot(page, "services-list");
+
+  await signIn(page, "customer@demo.test");
+  await page.goto("/services/electrical-safety-inspection-and-earthing-test");
+  await expect(visible(page.getByRole("button", { name: "Send request" }))).toBeVisible({ timeout: 30_000 });
+  await shot(page, "service-detail");
+
+  await page.goto("/account/services");
+  const quoted = visible(page.getByRole("link", { name: /House wiring and rewiring/ }));
+  await page.goto((await quoted.getAttribute("href"))!);
+  await heading(page, "Quote from Brightline Electrical Services");
+  await shot(page, "customer-service-request");
+
+  await page.context().clearCookies();
+  await signIn(page, "vendor8@demo.test");
+  await page.goto("/vendor/service-requests?status=REQUESTED");
+  const reply = visible(page.getByRole("row", { name: /Tunde Bakare/ }).getByRole("link", { name: "Reply" }));
+  await page.goto((await reply.getAttribute("href"))!);
+  await heading(page, "Waiting for your reply");
+  await shot(page, "vendor-service-request");
+
+  await page.context().clearCookies();
+  await signIn(page, "admin@demo.test");
+  await page.goto("/admin/services");
+  await heading(page, "Services");
+  await shot(page, "admin-services");
+});
+
+// ---------------------------------------------------------------------------
 // Dark mode
 // ---------------------------------------------------------------------------
 

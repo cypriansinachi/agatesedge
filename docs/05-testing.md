@@ -10,9 +10,9 @@ Testing follows the **test pyramid**: many fast, isolated tests of pure logic at
 
 | Level | Tool and location | Scope | What is verified | Runs against |
 |---|---|---|---|---|
-| Unit | Vitest, project `unit` (`tests/unit/*.test.ts`, 8 files) | Pure functions in `src/server/domain/*` and `src/lib/*` | Money conversion and basis-point rounding; order splitting, shipping and commission; the shipment state machine and order-status derivation; wallet balances and payout validation; specification-template filtering; webhook signature checking and the payment simulator; formatting helpers; Zod validators | Node.js only. The database URL points at a closed port, so a unit test can never reach a database |
-| Integration | Vitest, project `integration` (`tests/integration/*.test.ts`, 8 files) | Services and Route Handlers with their transactions | Checkout → payment confirmation → stock, order status and ledger; idempotent and concurrent confirmation; tampered amounts; overselling; webhook and callback handlers; fulfilment and cancellations; payouts and their concurrency; reviews; vendor onboarding; production-hardening rules | A dedicated PostgreSQL 16 database (`voltmart_test`). A global setup applies all migrations with `prisma migrate deploy`; every test starts from truncated tables; files run one at a time; `PAYMENTS_SIMULATED=true`, so the simulated gateway replaces Flutterwave |
-| End-to-end | Playwright, project `e2e` (`tests/e2e/*.spec.ts`, 4 files) | Complete user journeys in Chromium | Role-based access; administrator approval of a vendor, a product and a payout; dashboard KPIs; a multi-vendor purchase with the payment simulator; retry of a failed payment; vendor shipping and delivery; product creation with image upload; inventory stock edit | The running development server with the seeded database and `PAYMENTS_SIMULATED=true` |
+| Unit | Vitest, project `unit` (`tests/unit/*.test.ts`, 9 files) | Pure functions in `src/server/domain/*` and `src/lib/*` | Money conversion and basis-point rounding; order splitting, shipping and commission; the shipment state machine and order-status derivation; wallet balances and payout validation; specification-template filtering; webhook signature checking and the payment simulator; formatting helpers; Zod validators; the service request rule table, service price labels and service validators | Node.js only. The database URL points at a closed port, so a unit test can never reach a database |
+| Integration | Vitest, project `integration` (`tests/integration/*.test.ts`, 9 files) | Services and Route Handlers with their transactions | Checkout → payment confirmation → stock, order status and ledger; idempotent and concurrent confirmation; tampered amounts; overselling; webhook and callback handlers; fulfilment and cancellations; payouts and their concurrency; reviews; vendor onboarding; production-hardening rules; the service request workflow, its permissions and service visibility | A dedicated PostgreSQL 16 database (`voltmart_test`). A global setup applies all migrations with `prisma migrate deploy`; every test starts from truncated tables; files run one at a time; `PAYMENTS_SIMULATED=true`, so the simulated gateway replaces Flutterwave |
+| End-to-end | Playwright, project `e2e` (`tests/e2e/*.spec.ts`, 6 files) | Complete user journeys in Chromium | Role-based access; administrator approval of a vendor, a product and a payout; dashboard KPIs; a multi-vendor purchase with the payment simulator; retry of a failed payment; vendor shipping and delivery; product creation with image upload; inventory stock edit; table tools, CSV export and theme; hiring an engineer from request to review, and publishing a service | The running development server with the seeded database and `PAYMENTS_SIMULATED=true` |
 | Documentation capture | Playwright, project `docs` (`tests/e2e/screenshots.spec.ts`) | User-manual screenshots | Walks through the main screens of every role at 1440 × 900 (light theme, reduced motion) plus three dark-theme screens, and saves the images used in [06-user-manual.md](06-user-manual.md) | Same as end-to-end |
 | Static analysis | ESLint, TypeScript (`pnpm lint`, `pnpm typecheck`), production build (`pnpm build`) | Whole code base | Lint rules, type safety, and that every route builds with Partial Prerendering | — |
 | User acceptance (manual) | Test cases in §5.4 | Every functional requirement | Observable behaviour from the user's point of view, including messages, notifications, theme and table tools | Local environment with seed data; Flutterwave test mode for payment-specific cases |
@@ -56,7 +56,9 @@ The seed script (`pnpm db:seed`) produces the same data every time. All accounts
 | `vendor3@demo.test`, `vendor4@demo.test` | Vendors, Circuit Corner Electronics and PowerPlus Energy & Home (approved) | Additional vendors |
 | `vendor5@demo.test` | Applicant, Sound & Vision Store (pending application) | Vendor approval cases |
 | `customer@demo.test` | Customer (Chioma Okafor) with a default Lagos address and order history | Customer test cases |
-| `tunde@demo.test`, `aisha@demo.test`, … | Further customers with addresses and order history | End-to-end purchase tests, concurrency cases |
+| `tunde@demo.test`, `aisha@demo.test`, … | Further customers with addresses, order history and service requests | End-to-end purchase and services tests, concurrency cases |
+| `vendor8@demo.test` | Service provider, Brightline Electrical Services (4 services in Lagos and Ogun, requests at every stage) | Service provider test cases |
+| `vendor9@demo.test` – `vendor11@demo.test` | Service providers SunHarvest Solar Installers (FCT and the North), SafeWatch Security Systems (South-South, Lagos, FCT), CoolPoint Cooling & Appliance Repairs (South-West) | Services directory, filter and end-to-end services tests |
 
 Seeded platform settings: commission 10 %, hold period 3 days, shipping ₦2,500 per vendor shipment, free shipping from ₦500,000, minimum payout ₦5,000, manual product approval. The seed also contains one product pending review ("Samsung Galaxy Z Flip6 256GB") and one draft ("Nikon Z50 Mirrorless Camera Kit").
 
@@ -88,8 +90,12 @@ Seeded platform settings: commission 10 %, hold period 3 days, shipping ₦2,500
 | `tests/e2e/admin.spec.ts` | Vendor approval, product approval, payout, dashboard | 4 |
 | `tests/e2e/customer-purchase.spec.ts` | Sign-in prompt, multi-vendor checkout and payment, payment retry | 3 |
 | `tests/e2e/vendor-fulfilment.spec.ts` | Ship and deliver, list a product with an image, inventory edit | 3 |
+| `tests/e2e/tables-theme.spec.ts` | Table sorting, search and filters; CSV export; theme | 3 |
+| `tests/unit/service-request.test.ts` | Service request rule table (who may take which step from which status); service price labels; service, quote and date validation | 10 |
+| `tests/integration/services.test.ts` | Request → quote → accept → complete → review with notifications; step order and permissions; area, duplicate and own-service rules; reopening after cancellation; visibility of paused, suspended and unapproved services; directory filters | 6 |
+| `tests/e2e/services.spec.ts` | Guest browses and filters services; customer requests; engineer asks a question and quotes; customer replies and accepts (phone shown); engineer completes; customer reviews; engineer publishes a new service | 6 |
 
-The identifiers used in §5.6 group closely related test functions into scenarios: **UT-01 – UT-22** (unit), **IT-01 – IT-37** (integration), **E2E-01 – E2E-17** (end-to-end) and **FI-01 – FI-09** (fresh-install launch journey, §5.6.5). The table tools, CSV export and theme (FR-49 – FR-51) are covered both by end-to-end tests E2E-15 – E2E-17 and by manual test cases TC-71 – TC-73; motion and reduced-motion behaviour (NFR-21) is verified manually (TC-74).
+The identifiers used in §5.6 group closely related test functions into scenarios: **UT-01 – UT-25** (unit), **IT-01 – IT-41** (integration), **E2E-01 – E2E-23** (end-to-end) and **FI-01 – FI-09** (fresh-install launch journey, §5.6.5). The table tools, CSV export and theme (FR-49 – FR-51) are covered both by end-to-end tests E2E-15 – E2E-17 and by manual test cases TC-71 – TC-73; motion and reduced-motion behaviour (NFR-21) is verified manually (TC-74).
 
 ---
 
@@ -196,7 +202,22 @@ Columns *Actual result* and *Status* are completed when the tests are executed. 
 | TC-73 | FR-51 | Light, dark and system theme | Any page | 1. Set the operating system to dark mode and open Agatesedge in a fresh browser profile.<br>2. Use the theme menu (**Change theme**) in the header and choose **Dark**; reload.<br>3. Choose **System**.<br>4. Repeat in the Vendor Center top bar and on the sign-in page. | 1. Agatesedge opens in the light theme (the default). 2. Dark theme, kept after reload (stored in the browser). 3. Follows the OS (dark). 4. Same behaviour; status badges and charts remain legible in both themes. | — | — |
 | TC-74 | NFR-21 | Motion and reduced motion | — | 1. Open the home page and a product page from a product card.<br>2. Enable the operating system's "reduce motion" setting and repeat. | 1. Cards fade up in sequence; the product image morphs from the card into the product page; skeletons shimmer while loading. 2. No entrance animations, image morph or shimmer; content appears immediately. | — | — |
 
-### 5.4.6 Requirement coverage summary
+### 5.4.6 Services
+
+Use `customer@demo.test` and `vendor8@demo.test` (Brightline Electrical Services, Lagos and Ogun) unless stated otherwise.
+
+| ID | Req. | Title | Preconditions | Steps | Expected result | Actual result | Status |
+|---|---|---|---|---|---|---|---|
+| TC-75 | FR-52 | Browse and filter services | Signed out | 1. Click **Services** in the header.<br>2. Click the **Solar & inverters** chip, choose **State** "Kano" and click **Search**.<br>3. Search for "brightline".<br>4. Open "House wiring and rewiring". | 1. "Hire an engineer" with eight category tiles (photo and count) and a grid of service cards. 2. Only solar services whose provider covers Kano; the heading names the category. 3. Brightline's four services. 4. Price "From ₦350,000 per 3-bedroom flat", duration, "Covers Lagos, Ogun", description, reviews, provider card (12 years of experience, qualifications, jobs completed) and "Sign in to request". | — | — |
+| TC-76 | FR-53 | Request a service | Signed in as `customer@demo.test` | 1. On "Electrical safety inspection and earthing test", fill the job, address, city, state "Lagos" and phone; **Send request**.<br>2. Repeat for the same service.<br>3. On a Brightline service choose a state it does not cover (edit the form in developer tools to send "Kano").<br>4. As `vendor8@demo.test` try to request your own service. | 1. Redirected to the request page: "Request sent to Brightline Electrical Services", reference `SR-…`, status "Awaiting quote"; vendor8 gets a notification and an email. 2. "You already have an open request for this service (SR-…)." 3. "Brightline Electrical Services doesn't work in Kano…". 4. The page shows "This is your service" instead of the form. | — | — |
+| TC-77 | FR-56, FR-57 | Provider quotes and messages | Request from TC-76 | 1. As vendor8 open **Service requests**, filter **New**, click **Reply**.<br>2. Send a message asking a question.<br>3. **Send quote** with ₦40,000, a message and a date next week.<br>4. Click **Revise quote** and change the price. | 1. Customer name, address, phone and email are shown; the Vendor Center dashboard shows "… new service requests waiting for a quote". 2. Message appears in the thread; the customer is notified. 3. Status "Quote sent"; a "Quote: ₦40,000 · proposed date …" message is added; the customer is notified. 4. The quote card and a "Revised quote: …" message show the new price. | — | — |
+| TC-78 | FR-54 | Customer accepts, provider completes, customer reviews | Quote from TC-77 | 1. As the customer open the request and click **Accept quote**, confirm.<br>2. As vendor8 click **Mark as completed**, confirm.<br>3. As the customer choose 4 stars, write a review, **Post review**.<br>4. Try to post a second review (reload). | 1. Status "Booked"; vendor8's phone number and email appear in the provider card. 2. Status "Completed"; the service's job count increases. 3. "Thanks for your review"; the review is shown and the service rating is updated. 4. No review form; "Your review" is shown. | — | — |
+| TC-79 | FR-54, FR-56, FR-57 | Decline and cancel | Two new requests | 1. As vendor8 **Decline** one request with a reason.<br>2. As the customer **Cancel request** on the other with a reason.<br>3. Try to send a message on either. | 1. Status "Declined"; the customer sees the reason. 2. Status "Cancelled"; vendor8 is notified with the reason. 3. "This request is closed, so the conversation is read-only." | — | — |
+| TC-80 | FR-55, FR-28 | Provider manages services | Signed in as vendor8 | 1. **My services** → **Offer a service**; choose "Fixed price" without a price; save.<br>2. Enter a price, tick two states, **Publish service**.<br>3. **Pause** it, then search for it on `/services`; **Resume**.<br>4. **Delete** a service that has requests.<br>5. In **Store settings** set years of experience and qualifications. | 1. The browser asks for the price; if the form is submitted without it, the server replies "Enter a price, or choose \"Quote after assessment\"". 2. "Your service is live"; it appears on `/services`. 3. Not listed while paused; listed again after resuming. 4. Refused: "Customers have requested this service, so it can't be deleted. Pause it instead." 5. Shown on the store page and service pages. | — | — |
+| TC-81 | FR-58 | Administrator suspends a service | Signed in as admin | 1. **Services** → **Suspend** a live service with a reason.<br>2. As the provider open the service and try **Resume**.<br>3. As admin **Reinstate** it.<br>4. Open the **Requests** tab and filter "Completed". | 1. Status "Suspended"; hidden from `/services`; provider notified; audit entry `service.suspend`. 2. No Resume button; the reason is shown. 3. Live again; audit entry `service.reinstate`. 4. Only completed requests, with provider, customer and quote. | — | — |
+| TC-82 | FR-59, FR-46 | Request access and step order | Two customers, two providers | 1. As another customer open `/account/services/<id>` of someone else's request.<br>2. As another provider open `/vendor/service-requests/<id>` of vendor8's request.<br>3. Open the same quoted request in two tabs as the customer and click **Accept quote** in both. | 1. and 2. "Page not found". 3. The second acceptance is refused ("This request is booked and can no longer be changed that way." or "This request was updated in the meantime…"); one acceptance notification is sent. | — | — |
+
+### 5.4.7 Requirement coverage summary
 
 | Requirement | Manual test cases | Automated tests (§5.6) |
 |---|---|---|
@@ -251,6 +272,14 @@ Columns *Actual result* and *Status* are completed when the tests are executed. 
 | FR-49 | TC-71 | E2E-15 |
 | FR-50 | TC-72 | E2E-16 |
 | FR-51 | TC-73 | E2E-17 |
+| FR-52 | TC-75 | IT-40, IT-41, E2E-18 |
+| FR-53 | TC-76 | IT-38, IT-39, E2E-19 |
+| FR-54 | TC-78, TC-79 | UT-23, IT-38, IT-39, E2E-21, E2E-22 |
+| FR-55 | TC-80 | UT-25, IT-40, E2E-23 |
+| FR-56 | TC-77, TC-79 | UT-23, IT-38, E2E-20, E2E-22 |
+| FR-57 | TC-77, TC-79 | IT-38, IT-39, E2E-20, E2E-21 |
+| FR-58 | TC-81 | IT-40 |
+| FR-59 | TC-82 | UT-23, IT-39 |
 
 Requirements without automated tests (catalogue filters, storefront pages, wishlist, notifications, profile, store settings, audit log, email isolation, table tools, CSV export, theme) are covered by the manual test cases.
 
@@ -288,17 +317,17 @@ Requirements without automated tests (catalogue filters, storefront pages, wishl
 
 ### 5.6.1 Summary
 
-Final run on 20 November 2026 on the development machine (macOS, Node.js 22, PostgreSQL 16 in Docker), with `PAYMENTS_SIMULATED=true` unless stated otherwise.
+Final run on 23 November 2026 on the development machine (macOS, Node.js 22, PostgreSQL 16 in Docker), with `PAYMENTS_SIMULATED=true` unless stated otherwise. Rows marked "20 Nov" were last run before the services module was added.
 
 | Suite | Command | Files | Tests | Passed | Failed | Duration |
 |---|---|---|---|---|---|---|
-| Unit | `pnpm test:unit` | 8 | 110 | 110 | 0 | — |
-| Integration | `pnpm test:integration` | 8 | 80 | 80 | 0 | — |
-| Unit + integration (single run) | `pnpm test` | 16 | 190 | **190** | **0** | ~30 s |
-| End-to-end, development server | `pnpm test:e2e` | 5 | 17 | **17** | **0** | 1.4 min |
-| End-to-end, production build (`next start`) | `E2E_BASE_URL=… pnpm test:e2e` | 5 | 17 | **17** | **0** | 40 s |
-| Fresh-install launch journey (empty database, Vercel build steps, production server) | `pnpm test:e2e:fresh` | 1 | 9 | **9** | **0** | 27 s (+ build) |
-| Site-wide sweep (5 roles × desktop 1366 px and mobile 390 px, production build) | ad-hoc Playwright crawler | — | 247 pages | **247** | **0** | — |
+| Unit | `pnpm test:unit` | 9 | 120 | 120 | 0 | — |
+| Integration | `pnpm test:integration` | 9 | 86 | 86 | 0 | — |
+| Unit + integration (single run) | `pnpm test` | 18 | 206 | **206** | **0** | ~35 s |
+| End-to-end, development server (20 Nov) | `pnpm test:e2e` | 5 | 17 | **17** | **0** | 1.4 min |
+| End-to-end, production build (`next start`) | `E2E_BASE_URL=… pnpm test:e2e` | 6 | 23 | **23** | **0** | 46 s |
+| Fresh-install launch journey (empty database, Vercel build steps, production server; 20 Nov) | `pnpm test:e2e:fresh` | 1 | 9 | **9** | **0** | 27 s (+ build) |
+| Site-wide sweep (5 roles × desktop 1366 px and mobile 390 px, production build; 20 Nov) | ad-hoc Playwright crawler | — | 247 pages | **247** | **0** | — |
 | Lint | `pnpm lint` | — | — | Clean | — | — |
 | Type check | `pnpm typecheck` | — | — | Clean | — | — |
 | Production build | `pnpm build` | — | — | Succeeds; every page uses Partial Prerendering | — | — |
@@ -329,7 +358,10 @@ Final run on 20 November 2026 on the development machine (macOS, Node.js 22, Pos
 | UT-20 | validators › nigerianPhone | Normalises 5 valid formats; rejects 7 invalid numbers | 12 | FR-09, FR-17 | Pass |
 | UT-21 | validators › other form schemas | Address requires a Nigerian state and converts the checkbox; vendor application requires a 10-digit NUBAN | 2 | FR-09, FR-17 | Pass |
 | UT-22 | validators › other form schemas | Payout naira-to-kobo; settings cap commission at 50 %; review rating 1–5 and meaningful comment; shipping needs carrier and tracking number | 4 | FR-14, FR-24, FR-26, FR-37 | Pass |
-| | | **Total** | **110** | | **110 passed** |
+| UT-23 | service-request › service request life cycle | Provider quotes and revises; only the customer accepts, only after a quote; only the provider completes, only when booked; provider declines before booking and cancels after; customer cancels until completed; completed, declined and cancelled are final for every action and party | 6 | FR-54, FR-56, FR-59 | Pass |
+| UT-24 | service-request › servicePriceLabel | Fixed price with unit, starting price, and quote on request | 1 | FR-52 | Pass |
+| UT-25 | service-request › service validation | Price required unless quoted after assessment (naira to kobo); at least one valid state and a known category; quotes need a price and no past date | 3 | FR-55, FR-56 | Pass |
+| | | **Total** | **120** | | **120 passed** |
 
 ### 5.6.3 Integration tests
 
@@ -372,7 +404,11 @@ Final run on 20 November 2026 on the development machine (macOS, Node.js 22, Pos
 | IT-35 | hardening | Banning a vendor's owner suspends the store and hides its products | 1 | FR-35 | Pass |
 | IT-36 | hardening | Only submissions and rejections can be approved; only submissions and live products rejected | 1 | FR-31 | Pass |
 | IT-37 | hardening | Payment-provider errors are hidden from customers but recorded on the payment; the order stays unpaid | 1 | FR-10, NFR-03 | Pass |
-| | | **Total** | **80** | | **80 passed** |
+| IT-38 | services | Request → question → quote (posted to the thread) → accept → complete → review, with the provider and customer notified; `jobsCompleted`, `ratingAvg` and `ratingCount` updated | 1 | FR-53, FR-54, FR-56, FR-57 | Pass |
+| IT-39 | services | Steps out of order refused (accept before quote, complete before booking, review before completion); another provider or customer cannot quote, accept, read or message (Forbidden or not found); a declined request is closed for messages | 1 | FR-57, FR-59, FR-46 | Pass |
+| IT-40 | services | Refuses requests outside the provider's states, a second open request and requests for one's own service; a new request is allowed after the previous one is cancelled | 2 | FR-53 | Pass |
+| IT-41 | services | Paused, suspended (audited, not resumable by the provider) and unapproved providers' services are hidden and cannot be requested; directory filters by category, state and search text | 2 | FR-52, FR-55, FR-58 | Pass |
+| | | **Total** | **86** | | **86 passed** |
 
 ### 5.6.4 End-to-end tests
 
@@ -395,7 +431,13 @@ Final run on 20 November 2026 on the development machine (macOS, Node.js 22, Pos
 | E2E-15 | tables-theme | Admin sorts orders by total (ascending, then descending; `aria-sort` set; rows verified in order), live-searches users and filters by role through the URL | FR-49 | Pass |
 | E2E-16 | tables-theme | Vendor CSV export follows the current sort (prices verified descending, correct headers and attachment filename); a vendor gets 403 on an admin export and an anonymous request gets 401 | FR-50, NFR-22 | Pass |
 | E2E-17 | tables-theme | Light theme by default even when the device prefers dark; a "Dark" choice applies immediately and persists after reload; "System" follows the device | FR-51 | Pass |
-| | | **Total: 17 passed, 0 failed** | | |
+| E2E-18 | services | A guest opens Services from the header, filters by category and state, opens a service and is offered "Sign in to request" | FR-52 | Pass |
+| E2E-19 | services | A customer in Kano sends a request; redirected to the request page with "Request sent to SunHarvest Solar Installers" and the phone number hidden | FR-53 | Pass |
+| E2E-20 | services | The engineer opens the new request from the inbox, asks a question in the thread and sends a quote | FR-56, FR-57 | Pass |
+| E2E-21 | services | The customer replies, accepts the quote, and the engineer's phone number is shown | FR-54, FR-57 | Pass |
+| E2E-22 | services | The engineer marks the job completed; the customer posts a 4-star review | FR-54, FR-56 | Pass |
+| E2E-23 | services | An engineer publishes a fixed-price service; it appears in My services and in the public directory | FR-55 | Pass |
+| | | **Total: 23 passed, 0 failed** | | |
 
 ### 5.6.5 Fresh-install launch journey
 

@@ -27,6 +27,13 @@ flowchart LR
       U13(["Process payouts"])
       U14(["Manage users, settings and audit log"])
     end
+    subgraph Serv["Services"]
+      direction TB
+      U15(["Find an engineer and request a service"])
+      U16(["Agree a quote, message and review the job"])
+      U17(["Offer services and answer requests"])
+      U18(["Suspend services and oversee requests"])
+    end
   end
 
   Admin["«actor»<br/>Administrator"]
@@ -41,6 +48,10 @@ flowchart LR
   Vendor --- U7
   Vendor --- U8
   Vendor --- U9
+  Customer --- U15
+  Customer --- U16
+  Vendor --- U17
+  U18 --- Admin
   U10 --- Admin
   U11 --- Admin
   U12 --- Admin

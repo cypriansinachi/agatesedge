@@ -3,7 +3,7 @@ flowchart LR
 
   subgraph Host["Developer machine"]
     Next["next dev (Turbopack)<br/>port 3000"]
-    Up["public/uploads<br/>local storage driver"]
+    Up["uploads/ (served at /media)<br/>local storage driver"]
     Tun["cloudflared or ngrok tunnel<br/>(only for real webhooks)"]
     subgraph Docker["Docker Compose"]
       PG[("postgres:16-alpine<br/>host port 5433<br/>databases voltmart, voltmart_test")]

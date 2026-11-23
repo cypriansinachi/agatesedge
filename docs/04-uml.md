@@ -1,6 +1,6 @@
 # 4. UML Design Models
 
-This document presents the behavioural and structural UML models of Agatesedge: use-case diagrams, selected use-case descriptions, sequence diagrams for the four most important flows, a two-part activity diagram of the order lifecycle, state-machine diagrams for every entity with a lifecycle, and class diagrams of the service and domain layers. All models were derived from the implemented code; the source file for each model is named in its caption.
+This document presents the behavioural and structural UML models of Agatesedge: use-case diagrams, selected use-case descriptions, sequence diagrams for the four most important flows, a two-part activity diagram of the order lifecycle, state-machine diagrams for every entity with a lifecycle, class diagrams of the service and domain layers, and the sequence and state models of the services module (§4.6). All models were derived from the implemented code; the source file for each model is named in its caption.
 
 Mermaid has no native use-case diagram type, so use-case diagrams are drawn as flowcharts: actors are rectangles marked «actor» or «external system» outside the system boundary, use cases are rounded (stadium) nodes inside the boundary, solid lines are associations, and dashed arrows labelled «include» or «extend» are the usual UML dependencies.
 
@@ -41,6 +41,13 @@ flowchart LR
       U13(["Process payouts"])
       U14(["Manage users, settings and audit log"])
     end
+    subgraph Serv["Services"]
+      direction TB
+      U15(["Find an engineer and request a service"])
+      U16(["Agree a quote, message and review the job"])
+      U17(["Offer services and answer requests"])
+      U18(["Suspend services and oversee requests"])
+    end
   end
 
   Admin["«actor»<br/>Administrator"]
@@ -55,6 +62,10 @@ flowchart LR
   Vendor --- U7
   Vendor --- U8
   Vendor --- U9
+  Customer --- U15
+  Customer --- U16
+  Vendor --- U17
+  U18 --- Admin
   U10 --- Admin
   U11 --- Admin
   U12 --- Admin
@@ -65,7 +76,7 @@ flowchart LR
   U13 --- FLW
 ```
 
-*Figure 4.1 – Use-case overview. A vendor is also a registered user and can therefore perform all customer use cases (except buying their own products).*
+*Figure 4.1 – Use-case overview. A vendor is also a registered user and can therefore perform all customer use cases (except buying their own products or requesting their own services). A service provider is a vendor whose store lists services.*
 
 ### 4.1.2 Customer use cases
 
@@ -95,6 +106,11 @@ flowchart LR
     C16(["Read notifications"])
     C17(["Update profile"])
     C18(["Choose light, dark or system theme"])
+    C19(["Browse and filter services"])
+    C20(["Request a service"])
+    C21(["Message the provider"])
+    C22(["Accept quote or cancel request"])
+    C23(["Review completed job"])
   end
 
   FLW["«external system»<br/>Flutterwave"]
@@ -119,6 +135,12 @@ flowchart LR
   Customer --- C17
   Guest --- C18
   Customer --- C18
+  Guest --- C19
+  Customer --- C19
+  Customer --- C20
+  Customer --- C22
+  Customer --- C23
+  C21 -.->|«extend»| C20
   C10 -.->|«include»| C11
   C12 -.->|«extend»| C11
   C3 -.->|«extend»| C2
@@ -159,6 +181,12 @@ flowchart LR
     V20(["Change payout bank account"])
     V21(["Search, filter and sort tables"])
     V22(["Export table to CSV"])
+    V23(["Create, pause or delete service"])
+    V24(["Answer service requests"])
+    V25(["Send or revise quote"])
+    V26(["Decline or cancel request"])
+    V27(["Mark job completed"])
+    V28(["Message customer"])
   end
 
   FLW["«external system»<br/>Flutterwave"]
@@ -178,6 +206,12 @@ flowchart LR
   Vendor --- V19
   Vendor --- V20
   Vendor --- V21
+  Vendor --- V23
+  Vendor --- V24
+  V24 -.->|«extend»| V25
+  V24 -.->|«extend»| V26
+  V24 -.->|«extend»| V27
+  V24 -.->|«extend»| V28
   V22 -.->|«extend»| V21
   V1 -.->|«include»| V2
   V4 -.->|«extend»| V1
@@ -223,6 +257,8 @@ flowchart LR
     A20(["Browse audit log"])
     A21(["Search, filter and sort tables"])
     A22(["Export table to CSV"])
+    A23(["Suspend or reinstate service"])
+    A24(["View service requests"])
   end
 
   FLW["«external system»<br/>Flutterwave"]
@@ -243,6 +279,8 @@ flowchart LR
   Admin --- A19
   Admin --- A20
   Admin --- A21
+  Admin --- A23
+  Admin --- A24
   A22 -.->|«extend»| A21
   A9 -.->|«extend»| A10
   A9 -.->|«extend»| A11
@@ -292,6 +330,19 @@ flowchart LR
 | Alternative flows | 2a. Amount below the minimum or above the available balance: request refused. 4a. Administrator rejects: payout `REJECTED`, funds returned by `PAYOUT_REVERSAL`. 5a. Transfer fails: payout `FAILED`, funds returned. |
 | Postconditions | Vendor's available balance reduced by the paid amount. |
 | Requirements | FR-26, FR-34, FR-44 |
+
+**UC-C20 Request a service (extended by Message the provider)**
+
+| Field | Description |
+|---|---|
+| Primary actor | Customer |
+| Secondary actor | Service provider (vendor) |
+| Preconditions | Customer is signed in; the service is `ACTIVE` and its store `APPROVED`; the customer does not own the service. |
+| Trigger | Customer clicks *Send request* on a service page. |
+| Main success scenario | 1. Customer describes the job and gives the address, city, state (one the provider covers), phone number and an optional preferred date. 2. System validates the input, creates the request in `REQUESTED` with a unique reference and notifies the provider in-app and by email. 3. Provider reads the request, optionally asks a question in the thread, and sends a quote (price, message, proposed date); the request becomes `QUOTED` and the quote is posted to the thread. 4. Customer accepts the quote; the request becomes `ACCEPTED` and the provider's phone number and email are shown. 5. Provider does the job, is paid by the customer directly, and marks it completed. 6. Customer reviews the job; the service's rating is updated. |
+| Alternative flows | 1a. State not covered, own service, or an open request for the same service already exists: request refused with a message. 3a. Provider declines with a reason: `DECLINED`, customer notified. 3b. Provider revises the quote: stays `QUOTED`. 4a. Customer cancels with a reason (any time before completion): `CANCELLED`, provider notified. 5a. Provider cancels a booked job with a reason: `CANCELLED`. Any step attempted out of order, by the wrong party, or after a concurrent change is refused. |
+| Postconditions | Request `COMPLETED` with at most one review; `service.jobsCompleted`, `ratingAvg` and `ratingCount` updated. No payment, commission or ledger entry is recorded. |
+| Requirements | FR-52 – FR-57, FR-59 |
 
 ---
 
@@ -1076,3 +1127,112 @@ classDiagram
 | Snapshot | Order items, shipping address, payout bank details | Preserve historical facts. |
 | Append-only ledger | `ledger_entry` | Auditable wallet with no stored balance. |
 | Front controller / guard | `proxy.ts`, `rbac.ts` helpers | Uniform authentication and authorisation checks. |
+| State machine (rule table) | `src/server/domain/service-request.ts` (`canPerform`, `nextServiceStatus`) | One table states which party may take which step from which status in a service request. |
+
+---
+
+## 4.6 Services Module
+
+The services module (see [02-architecture.md §2.8](02-architecture.md#28-services-module)) adds one new process: a customer requests a service from a specific provider, the provider quotes, the customer accepts, and the provider completes the job. Its use cases are included in Figures 4.1 to 4.4 (C19 – C23, V23 – V28, A23 – A24).
+
+### 4.6.1 Service request, quote and completion
+
+<!-- diagram: seq-service-request -->
+```mermaid
+sequenceDiagram
+  autonumber
+  actor C as Customer
+  participant B as Browser /services/[slug]
+  participant SA as Service actions
+  participant RS as service-request.service
+  participant D as domain service-request.ts
+  participant DB as PostgreSQL
+  actor P as Provider
+  participant M as SMTP
+
+  C->>B: Describe the job, address, state, phone, preferred date
+  B->>SA: requestServiceAction(form)
+  SA->>SA: requireUser() and Zod serviceRequestSchema
+  SA->>RS: createServiceRequest(customer, input)
+  RS->>DB: Load ACTIVE service of an APPROVED store
+  alt State not covered, own service, or open request exists
+    RS-->>SA: AppError shown on the form
+  else Valid request
+    RS->>DB: BEGIN, INSERT service_request REQUESTED (reference SR-...),<br/>INSERT notification for the provider, COMMIT
+    RS-)M: Email the provider (after commit)
+    SA-->>B: Redirect to /account/services/[id]?sent=1
+  end
+
+  P->>SA: sendQuoteAction(requestId, amount, note, visitDate)
+  SA->>SA: requireVendor() and Zod quoteSchema
+  SA->>RS: sendQuote(provider, input)
+  RS->>DB: BEGIN, load request, check it belongs to the provider's store
+  RS->>D: nextServiceStatus("quote", "provider", REQUESTED)
+  D-->>RS: QUOTED
+  RS->>DB: UPDATE service_request SET status = QUOTED, quote fields<br/>WHERE id = ? AND status = REQUESTED
+  RS->>DB: INSERT service_message "Quote: ..." and notification for the customer, COMMIT
+  RS-)M: Email the customer
+
+  C->>SA: acceptQuoteAction(requestId)
+  SA->>RS: acceptQuote(customer, requestId)
+  RS->>D: nextServiceStatus("accept", "customer", QUOTED)
+  D-->>RS: ACCEPTED
+  RS->>DB: Conditional UPDATE to ACCEPTED, notify provider, COMMIT
+  SA-->>C: Page now shows the provider's phone number and email
+
+  P->>SA: completeRequestAction(requestId)
+  SA->>RS: completeServiceRequest(provider, requestId)
+  RS->>DB: Conditional UPDATE to COMPLETED, service.jobsCompleted + 1,<br/>notify customer, COMMIT
+  C->>SA: reviewServiceAction(requestId, rating, comment)
+  SA->>RS: reviewServiceRequest(customer, input)
+  RS->>DB: INSERT service_review (unique per request),<br/>recompute service.ratingAvg and ratingCount, COMMIT
+```
+
+*Figure 4.18 – Service request from request to review (`service-request.service.ts`, `actions/services.ts`, `src/server/domain/service-request.ts`). Messages in the thread (`postServiceMessage`) follow the same pattern: an ownership check, one insert and a notification to the other party, plus an email after commit.*
+
+### 4.6.2 Service request state machine
+
+The permitted steps are the rules in `src/server/domain/service-request.ts`:
+
+| Action | Who | From | To |
+|---|---|---|---|
+| quote | Provider | `REQUESTED`, `QUOTED` | `QUOTED` |
+| decline | Provider | `REQUESTED`, `QUOTED` | `DECLINED` |
+| accept | Customer | `QUOTED` | `ACCEPTED` |
+| complete | Provider | `ACCEPTED` | `COMPLETED` |
+| cancel | Customer | `REQUESTED`, `QUOTED`, `ACCEPTED` | `CANCELLED` |
+| cancel | Provider | `ACCEPTED` | `CANCELLED` |
+
+`nextServiceStatus(action, party, status)` returns the new status or throws a user-facing error; the service applies it with a conditional update on the current status, so two concurrent steps cannot both succeed.
+
+<!-- diagram: state-service-request -->
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> REQUESTED : customer sends request
+  REQUESTED --> QUOTED : provider sends quote
+  QUOTED --> QUOTED : provider revises quote
+  QUOTED --> ACCEPTED : customer accepts quote
+  ACCEPTED --> COMPLETED : provider marks job completed
+  REQUESTED --> DECLINED : provider declines with reason
+  QUOTED --> DECLINED : provider declines with reason
+  REQUESTED --> CANCELLED : customer cancels with reason
+  QUOTED --> CANCELLED : customer cancels with reason
+  ACCEPTED --> CANCELLED : customer or provider cancels with reason
+  COMPLETED --> [*]
+  DECLINED --> [*]
+  CANCELLED --> [*]
+  note right of ACCEPTED
+    Provider's phone number and
+    email shown to the customer
+  end note
+  note right of COMPLETED
+    One review per request;
+    thread stays open
+  end note
+```
+
+*Figure 4.19 – Service request state machine (`src/server/domain/service-request.ts`, `service-request.service.ts`). Messages can be posted while the request is open or completed; declined and cancelled requests are read-only.*
+
+A service listing has a simpler life cycle held in `service.status`: `ACTIVE` (public) and `PAUSED` (hidden by the provider) alternate at the provider's choice; an administrator can move either to `SUSPENDED` with a reason and back to `ACTIVE`, and the provider cannot resume a suspended service. A service is deleted only if it has never been requested.
+

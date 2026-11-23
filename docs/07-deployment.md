@@ -259,15 +259,15 @@ EMAIL_FROM="Agatesedge <no-reply@agatesedge.com>"
 
 ### 7.5.6 Demonstration data on the live site
 
-A new deployment starts with an empty catalogue. For a presentation or project defence, the live site can be filled with the same demonstration data used in development (7 stores, 105 products with photos, 32 orders, reviews and payouts), without touching your real administrator account:
+A new deployment starts with an empty catalogue. For a presentation or project defence, the live site can be filled with the same demonstration data used in development (10 approved stores including 4 service providers, 105 products with photos, 18 services, 32 orders, 21 service requests, reviews and payouts), without touching your real administrator account:
 
 1. Set `SEED_DEMO_DATA="true"` and `PAYMENTS_SIMULATED="true"` in **Settings → Environment Variables**, then **Redeploy**. The build log shows `[demo] demo data loaded`.
 2. Sign in with your own `ADMIN_EMAIL` account: the admin dashboard, orders, payouts and audit log now contain data. No demo administrator is created.
-3. The sign-in page offers the demo **Customer** and **Vendor** logins (password `Password123!`) so visitors can try the customer and vendor areas. Anyone can use them, so treat everything they can see as public.
+3. The sign-in page offers the demo **Customer**, **Vendor** and **Engineer** logins (password `Password123!`) so visitors can try the customer and vendor areas and the services workflow. Anyone can use them, so treat everything they can see as public.
 
 The data is added only to a store that has **no products and no orders yet**; later deployments print `[demo] skipped` and change nothing, so real data is never overwritten. If loading fails half-way, the partial data is removed and the next deployment tries again.
 
-**Before real launch**, set `SEED_DEMO_DATA="remove"` and redeploy. This deletes every `@demo.test` account with its stores, products, payouts and ledger entries, and every order placed by a demo customer or containing a demo product (those are test orders). Real accounts, categories, brands and platform settings are kept. Afterwards delete the variable (or set it to `false`). Outside Vercel the same steps are `SEED_DEMO_DATA=true pnpm db:showcase` and `SEED_DEMO_DATA=remove pnpm db:showcase`.
+**Before real launch**, set `SEED_DEMO_DATA="remove"` and redeploy. This deletes every `@demo.test` account with its stores, products, services, service requests, payouts and ledger entries, and every order placed by a demo customer or containing a demo product (those are test orders). Service requests that real customers sent to demo providers are removed with the demo store. Real accounts, categories, brands and platform settings are kept. Afterwards delete the variable (or set it to `false`). Outside Vercel the same steps are `SEED_DEMO_DATA=true pnpm db:showcase` and `SEED_DEMO_DATA=remove pnpm db:showcase`.
 
 ### 7.5.7 Email
 
@@ -308,7 +308,7 @@ Agatesedge also runs on any server with Node.js 22 and PostgreSQL 16: set the en
 | `DB_POOL_MAX` | No | `3` on Vercel, `10` locally | Maximum connections per server instance. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | For the first deploy | — | First administrator created by `pnpm db:bootstrap` (runs on every Vercel build). Never overwrites an existing account. |
 | `ALLOW_DEMO_SEED` | No | (unset) | Must be `true` to run the demo seed against a non-local database (it erases all data). |
-| `SEED_DEMO_DATA` | No | (unset) | Live-site demonstration data, applied on each Vercel build (§7.5.6). `true` fills an empty store with demo stores, products and orders (never a demo admin); `remove` deletes all demo accounts and their data; unset or `false` does nothing. |
+| `SEED_DEMO_DATA` | No | (unset) | Live-site demonstration data, applied on each Vercel build (§7.5.6). `true` fills an empty store with demo stores, products, orders, services and service requests (never a demo admin); `remove` deletes all demo accounts and their data; unset or `false` does nothing. |
 | `TEST_DATABASE_URL` | For integration tests | `postgresql://voltmart:voltmart@localhost:5433/voltmart_test?schema=public` | Separate database for the integration test suite. |
 | `BETTER_AUTH_SECRET` | Yes | (32+ random bytes, base64) | Secret used by Better Auth to sign session cookies and tokens. Generate with `openssl rand -base64 32`. |
 | `BETTER_AUTH_URL` | No | `http://localhost:3000` | Base URL of the authentication server. Defaults to the app URL; Vercel deployment URLs are trusted automatically. |

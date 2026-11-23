@@ -11,7 +11,7 @@ flowchart TB
       Cached["Cached read models<br/>'use cache' + cacheTag"]
     end
     subgraph L2["2. Controller layer"]
-      Actions["Server Actions<br/>auth, shop, vendor, admin"]
+      Actions["Server Actions<br/>auth, shop, vendor, admin, services"]
       Routes["Route Handlers<br/>/api/auth, /api/payments/flutterwave/callback,<br/>/api/webhooks/flutterwave"]
       RBAC["rbac.ts + Zod validators"]
     end
@@ -21,12 +21,14 @@ flowchart TB
       S3["vendor, product, review"]
       S4["admin, analytics, settings"]
       S5["notification, audit"]
+      S6["service-listing, service-request"]
     end
     subgraph L4["4. Domain layer (pure functions)"]
       D1["pricing.ts"]
       D2["order-state.ts"]
       D3["ledger.ts"]
       D4["specs.ts"]
+      D5["service-request.ts"]
     end
     subgraph L5["5. Data access and adapters"]
       Prisma["Prisma Client 7<br/>adapter-pg"]

@@ -1,0 +1,47 @@
+sequenceDiagram
+  autonumber
+  actor C as Customer
+  participant B as Browser /services/[slug]
+  participant SA as Service actions
+  participant RS as service-request.service
+  participant D as domain service-request.ts
+  participant DB as PostgreSQL
+  actor P as Provider
+  participant M as SMTP
+
+  C->>B: Describe the job, address, state, phone, preferred date
+  B->>SA: requestServiceAction(form)
+  SA->>SA: requireUser() and Zod serviceRequestSchema
+  SA->>RS: createServiceRequest(customer, input)
+  RS->>DB: Load ACTIVE service of an APPROVED store
+  alt State not covered, own service, or open request exists
+    RS-->>SA: AppError shown on the form
+  else Valid request
+    RS->>DB: BEGIN, INSERT service_request REQUESTED (reference SR-...),<br/>INSERT notification for the provider, COMMIT
+    RS-)M: Email the provider (after commit)
+    SA-->>B: Redirect to /account/services/[id]?sent=1
+  end
+
+  P->>SA: sendQuoteAction(requestId, amount, note, visitDate)
+  SA->>SA: requireVendor() and Zod quoteSchema
+  SA->>RS: sendQuote(provider, input)
+  RS->>DB: BEGIN, load request, check it belongs to the provider's store
+  RS->>D: nextServiceStatus("quote", "provider", REQUESTED)
+  D-->>RS: QUOTED
+  RS->>DB: UPDATE service_request SET status = QUOTED, quote fields<br/>WHERE id = ? AND status = REQUESTED
+  RS->>DB: INSERT service_message "Quote: ..." and notification for the customer, COMMIT
+  RS-)M: Email the customer
+
+  C->>SA: acceptQuoteAction(requestId)
+  SA->>RS: acceptQuote(customer, requestId)
+  RS->>D: nextServiceStatus("accept", "customer", QUOTED)
+  D-->>RS: ACCEPTED
+  RS->>DB: Conditional UPDATE to ACCEPTED, notify provider, COMMIT
+  SA-->>C: Page now shows the provider's phone number and email
+
+  P->>SA: completeRequestAction(requestId)
+  SA->>RS: completeServiceRequest(provider, requestId)
+  RS->>DB: Conditional UPDATE to COMPLETED, service.jobsCompleted + 1,<br/>notify customer, COMMIT
+  C->>SA: reviewServiceAction(requestId, rating, comment)
+  SA->>RS: reviewServiceRequest(customer, input)
+  RS->>DB: INSERT service_review (unique per request),<br/>recompute service.ratingAvg and ratingCount, COMMIT

@@ -2,7 +2,7 @@
 
 <p align="center"><img src="public/brand/agatesedge-logo.png" alt="Agatesedge — Electrical & Construction Engineering" width="260"></p>
 
-Agatesedge is a web-based, multi-vendor marketplace for **electrical supplies, computer networking, phones, laptops, solar and accessories**, built for the Nigerian market by Agatesedge Electrical & Construction Engineering. Customers buy from many verified vendors in **one cart and one payment**; vendors manage their store, inventory, orders, earnings and payouts; administrators govern vendors, the catalogue, commissions, refunds and payouts.
+Agatesedge is a web-based, multi-vendor marketplace for **electrical supplies, computer networking, phones, laptops, solar and accessories**, built for the Nigerian market by Agatesedge Electrical & Construction Engineering. Customers buy from many verified vendors in **one cart and one payment**, and can hire engineers for installation and repair work; vendors manage their store, inventory, orders, earnings and payouts, and can offer services and answer job requests; administrators govern vendors, the catalogue, services, commissions, refunds and payouts.
 
 > Final-year project: *Design and Implementation of an Integrated Web-Based E-Commerce Marketplace and Vendor Management System*. Design documentation (requirements, architecture, ERD, UML, testing, user manual, deployment) lives in [`docs/`](docs/README.md).
 
@@ -17,6 +17,7 @@ Agatesedge is a web-based, multi-vendor marketplace for **electrical supplies, c
 | Order tracking per shipment, confirm delivery, write reviews | Order queue: ship (courier + tracking), deliver, cancel | Orders: cancel shipments, record refunds, re-verify payments |
 | Wishlist, address book, in-app + email notifications | Earnings ledger (held vs available), payout requests | Payout approval via Flutterwave Transfers or manual |
 | | Reply to reviews, store profile & bank settings | Users (roles, bans), platform settings, audit log |
+| Hire an engineer: find services by category and state, send a request, discuss and accept the quote, review the job | Offer services (fixed, starting or quoted price; states covered); quote, message, decline or complete requests | Suspend or reinstate services; oversee all service requests |
 
 **Engineering highlights**
 - **Payment integrity** — redirect and webhook both call one idempotent `confirmPayment`; every payment is re-verified with Flutterwave (status, amount, currency); webhooks are authenticated with `verif-hash`.
@@ -39,7 +40,8 @@ cp .env.example .env            # then set BETTER_AUTH_SECRET (openssl rand -bas
 docker compose up -d            # PostgreSQL on :5433, Mailpit on :8025
 pnpm install                    # also generates the Prisma client
 pnpm db:migrate                 # apply migrations
-pnpm db:seed                    # demo data: 7 vendors, 105 products, 32 orders, reviews, payouts
+pnpm db:seed                    # demo data: 11 vendors (4 service providers), 105 products, 18 services,
+                                # 32 orders, 21 service requests, reviews, payouts
 pnpm dev                        # http://localhost:3000
 ```
 
@@ -50,6 +52,7 @@ pnpm dev                        # http://localhost:3000
 | `customer@demo.test` | Customer (also `tunde@`, `aisha@`, `emeka@`, `funke@`, `ibrahim@demo.test`) |
 | `vendor1@demo.test` | Vendor — Gadget Hub Lagos (`vendor2`–`vendor4` own the other stores) |
 | `vendor6@demo.test` / `vendor7@demo.test` | Vendors — Sparkline Electricals (electrical) and NetCore Networks (networking) |
+| `vendor8@demo.test` | Service provider: Brightline Electrical Services ("Engineer" on the sign-in page), with requests at every stage; `vendor9`–`vendor11` are the solar, CCTV and cooling providers |
 | `vendor5@demo.test` | Pending vendor application (approve it as admin) |
 | `admin@demo.test` | Administrator |
 
@@ -73,7 +76,7 @@ The app, its API and its database all run on Vercel; the build is configured in 
 5. Deploy. Each build runs `prisma migrate deploy` → `prisma/bootstrap.ts` (creates missing settings, categories, brands and the first admin; never touches existing data) → `next build`.
 6. Open `https://<your-app>/api/health`: `"database": "ok"` confirms the backend and database are connected. Then sign in with `ADMIN_EMAIL`.
 
-The live database starts clean (no demo data). For a demonstration, set `SEED_DEMO_DATA=true` (with `PAYMENTS_SIMULATED=true`) and redeploy to fill the empty store with the demo stores, products and orders; your own admin account stays the only admin. Set it to `remove` before real launch. Full guide and production checklist: [`docs/07-deployment.md`](docs/07-deployment.md#75-production-deployment-vercel--neon--vercel-blob).
+The live database starts clean (no demo data). For a demonstration, set `SEED_DEMO_DATA=true` (with `PAYMENTS_SIMULATED=true`) and redeploy to fill the empty store with the demo stores, products, orders, services and service requests; your own admin account stays the only admin. Set it to `remove` before real launch. Full guide and production checklist: [`docs/07-deployment.md`](docs/07-deployment.md#75-production-deployment-vercel--neon--vercel-blob).
 
 ## Limits and known gaps
 
@@ -89,7 +92,7 @@ The live database starts clean (no demo data). For a demonstration, set `SEED_DE
 | `pnpm typecheck` / `pnpm lint` | Type checking (with route typegen) and ESLint |
 | `pnpm db:migrate` / `pnpm db:seed` / `pnpm db:reset` / `pnpm db:studio` | Database lifecycle (the demo seed refuses to run against a production or non-local database) |
 | `pnpm db:bootstrap` | Production-safe setup: settings, categories, brands and the first admin (`ADMIN_EMAIL` / `ADMIN_PASSWORD`) |
-| `pnpm vercel-build` | What Vercel runs: migrations → bootstrap → build |
+| `pnpm vercel-build` | What Vercel runs: preflight → migrations → bootstrap → demo data if `SEED_DEMO_DATA` is set → build |
 | `pnpm test:unit` | Unit tests (pure domain logic) |
 | `pnpm test:integration` | Service tests against the `voltmart_test` database |
 | `pnpm test:e2e` | Playwright browser tests (run `pnpm db:seed` first) |
@@ -101,12 +104,12 @@ The live database starts clean (no demo data). For a demonstration, set `SEED_DE
 
 ```
 prisma/                 schema, migrations, seed (demo photos in public/seed/photos)
-src/app/(storefront)/   public shop, cart, checkout, customer account, /sell
+src/app/(storefront)/   public shop, services, cart, checkout, customer account, /sell
 src/app/(auth)/         sign-in, sign-up
 src/app/vendor/         vendor center
 src/app/admin/          admin console
 src/app/api/            Better Auth, Flutterwave callback + webhook
-src/server/domain/      pure business rules (pricing, order state machine, ledger, specs)
+src/server/domain/      pure business rules (pricing, order and service-request state machines, ledger, specs)
 src/server/services/    business services (Prisma)
 src/server/actions/     Server Actions (auth → validate → service → refresh)
 src/server/queries/     cached read models (`use cache`)

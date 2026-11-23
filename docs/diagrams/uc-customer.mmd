@@ -22,6 +22,11 @@ flowchart LR
     C16(["Read notifications"])
     C17(["Update profile"])
     C18(["Choose light, dark or system theme"])
+    C19(["Browse and filter services"])
+    C20(["Request a service"])
+    C21(["Message the provider"])
+    C22(["Accept quote or cancel request"])
+    C23(["Review completed job"])
   end
 
   FLW["«external system»<br/>Flutterwave"]
@@ -46,6 +51,12 @@ flowchart LR
   Customer --- C17
   Guest --- C18
   Customer --- C18
+  Guest --- C19
+  Customer --- C19
+  Customer --- C20
+  Customer --- C22
+  Customer --- C23
+  C21 -.->|«extend»| C20
   C10 -.->|«include»| C11
   C12 -.->|«extend»| C11
   C3 -.->|«extend»| C2

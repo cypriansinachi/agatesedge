@@ -6,7 +6,7 @@ Agatesedge stores all persistent state in a single **PostgreSQL 16** database. T
 
 ## 3.1 Overview and Conventions
 
-The schema contains **24 tables** and **8 enumerated types**, grouped into seven areas:
+The schema contains **28 tables** and **11 enumerated types**, grouped into eight areas:
 
 | Area | Tables |
 |---|---|
@@ -16,6 +16,7 @@ The schema contains **24 tables** and **8 enumerated types**, grouped into seven
 | Customer shopping | `address`, `cart`, `cart_item`, `wishlist_item`, `review` |
 | Orders | `order`, `vendor_order`, `order_item`, `order_event` |
 | Payments, ledger and payouts | `payment`, `ledger_entry`, `payout` |
+| Services | `service`, `service_request`, `service_message`, `service_review` |
 | Platform | `platform_setting`, `notification`, `audit_log` |
 
 Conventions used throughout:
@@ -72,6 +73,15 @@ erDiagram
   VendorOrder |o--o{ LedgerEntry : "generates"
   VendorProfile ||--o{ Payout : "requests"
   Payout |o--o{ LedgerEntry : "reserved by"
+  VendorProfile ||--o{ Service : "offers"
+  Service ||--o{ ServiceRequest : "requested through"
+  VendorProfile ||--o{ ServiceRequest : "receives"
+  User ||--o{ ServiceRequest : "makes"
+  ServiceRequest ||--o{ ServiceMessage : "has thread"
+  User ||--o{ ServiceMessage : "writes"
+  ServiceRequest ||--o| ServiceReview : "reviewed by"
+  Service ||--o{ ServiceReview : "receives"
+  User ||--o{ ServiceReview : "writes"
   Verification {
     String id PK
   }
@@ -147,6 +157,8 @@ erDiagram
     String city
     String state
     String businessRegNo "nullable"
+    Int yearsExperience "nullable"
+    String qualifications "nullable"
     String bankCode
     String bankName
     String accountNumber
@@ -384,6 +396,70 @@ erDiagram
     DateTime createdAt
   }
 
+  Service {
+    String id PK
+    String vendorId FK
+    String category "slug from service-categories.ts"
+    String title
+    String slug UK
+    String summary
+    String description
+    ServicePriceType priceType
+    Int priceKobo "nullable"
+    String priceUnit "nullable"
+    String duration "nullable"
+    String[] areas "states covered"
+    ServiceStatus status
+    String statusReason "nullable"
+    Float ratingAvg
+    Int ratingCount
+    Int jobsCompleted
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  ServiceRequest {
+    String id PK
+    String reference UK
+    String serviceId FK
+    String vendorId FK
+    String customerId FK
+    ServiceRequestStatus status
+    String details
+    String address
+    String city
+    String state
+    String contactPhone
+    DateTime preferredDate "nullable"
+    Int quoteKobo "nullable"
+    String quoteNote "nullable"
+    DateTime visitDate "nullable"
+    DateTime quotedAt "nullable"
+    DateTime acceptedAt "nullable"
+    DateTime completedAt "nullable"
+    DateTime closedAt "nullable"
+    String closedBy "nullable"
+    String closeReason "nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  ServiceMessage {
+    String id PK
+    String requestId FK
+    String authorId FK
+    String body
+    DateTime createdAt
+  }
+  ServiceReview {
+    String id PK
+    String requestId FK, UK
+    String serviceId FK
+    String userId FK
+    Int rating "1 to 5"
+    String comment
+    Boolean isHidden
+    DateTime createdAt
+  }
+
   User ||--o{ Session : "has"
   User ||--o{ Account : "authenticates with"
   User ||--o| VendorProfile : "owns"
@@ -414,13 +490,22 @@ erDiagram
   VendorOrder |o--o{ LedgerEntry : "generates"
   VendorProfile ||--o{ Payout : "requests"
   Payout |o--o{ LedgerEntry : "reserved by"
+  VendorProfile ||--o{ Service : "offers"
+  Service ||--o{ ServiceRequest : "requested through"
+  VendorProfile ||--o{ ServiceRequest : "receives"
+  User ||--o{ ServiceRequest : "makes"
+  ServiceRequest ||--o{ ServiceMessage : "has thread"
+  User ||--o{ ServiceMessage : "writes"
+  ServiceRequest ||--o| ServiceReview : "reviewed by"
+  Service ||--o{ ServiceReview : "receives"
+  User ||--o{ ServiceReview : "writes"
 ```
 
 *Figure 3.2 – Full entity-relationship diagram with attributes (Prisma types; PK = primary key, FK = foreign key, UK = unique key).*
 
 ### 3.2.3 Domain views
 
-For inclusion in a printed report, the full diagram is also divided into four domain views. Entities that belong to another view are shown with their primary key only.
+For inclusion in a printed report, the full diagram is also divided into five domain views. Entities that belong to another view are shown with their primary key only.
 
 **Users, authentication and vendors**
 
@@ -487,6 +572,8 @@ erDiagram
     String city
     String state
     String businessRegNo "nullable"
+    Int yearsExperience "nullable"
+    String qualifications "nullable"
     String bankCode
     String bankName
     String accountNumber
@@ -805,6 +892,96 @@ erDiagram
 
 *Figure 3.6 – Vendor ledger, payouts and platform settings.*
 
+**Services**
+
+<!-- diagram: erd-services -->
+```mermaid
+erDiagram
+  Service {
+    String id PK
+    String vendorId FK
+    String category "slug from service-categories.ts"
+    String title
+    String slug UK
+    String summary
+    String description
+    ServicePriceType priceType
+    Int priceKobo "nullable"
+    String priceUnit "nullable"
+    String duration "nullable"
+    String[] areas "states covered"
+    ServiceStatus status
+    String statusReason "nullable"
+    Float ratingAvg
+    Int ratingCount
+    Int jobsCompleted
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  ServiceRequest {
+    String id PK
+    String reference UK
+    String serviceId FK
+    String vendorId FK
+    String customerId FK
+    ServiceRequestStatus status
+    String details
+    String address
+    String city
+    String state
+    String contactPhone
+    DateTime preferredDate "nullable"
+    Int quoteKobo "nullable"
+    String quoteNote "nullable"
+    DateTime visitDate "nullable"
+    DateTime quotedAt "nullable"
+    DateTime acceptedAt "nullable"
+    DateTime completedAt "nullable"
+    DateTime closedAt "nullable"
+    String closedBy "nullable"
+    String closeReason "nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  ServiceMessage {
+    String id PK
+    String requestId FK
+    String authorId FK
+    String body
+    DateTime createdAt
+  }
+  ServiceReview {
+    String id PK
+    String requestId FK, UK
+    String serviceId FK
+    String userId FK
+    Int rating "1 to 5"
+    String comment
+    Boolean isHidden
+    DateTime createdAt
+  }
+  VendorProfile {
+    String id PK
+    Int yearsExperience "nullable"
+    String qualifications "nullable"
+  }
+  User {
+    String id PK
+  }
+
+  VendorProfile ||--o{ Service : "offers"
+  Service ||--o{ ServiceRequest : "requested through"
+  VendorProfile ||--o{ ServiceRequest : "receives"
+  User ||--o{ ServiceRequest : "makes"
+  ServiceRequest ||--o{ ServiceMessage : "has thread"
+  User ||--o{ ServiceMessage : "writes"
+  ServiceRequest ||--o| ServiceReview : "reviewed by"
+  Service ||--o{ ServiceReview : "receives"
+  User ||--o{ ServiceReview : "writes"
+```
+
+*Figure 3.7 – Services: listings, requests, message threads and reviews.*
+
 ### 3.2.4 Key relationships explained
 
 | Relationship | Cardinality | Explanation |
@@ -816,6 +993,10 @@ erDiagram
 | Category – Category | 0..1 : * | A self-referencing tree (`parentId`). The service layer limits depth to two levels. |
 | Order – Payment | 1 : 0..* | Each payment attempt (including retries) creates a new `Payment` with its own unique `txRef`. |
 | VendorProfile – LedgerEntry | 1 : * | The vendor's wallet is the set of its ledger entries. Entries optionally reference the `VendorOrder` or `Payout` that caused them. |
+| VendorProfile – Service | 1 : * | A store may list any number of services as well as (or instead of) products. Providers are ordinary vendors, so approval and suspension of the store apply to its services. |
+| Service – ServiceRequest | 1 : * | Each request is made by one customer (`customerId`) for one service. `vendorId` is copied from the service so the provider's inbox can be queried directly. |
+| ServiceRequest – ServiceMessage | 1 : * | The conversation between the customer and the provider about one request; authors are users. |
+| ServiceRequest – ServiceReview | 1 : 0..1 | `service_review.requestId` is unique: a completed job can be reviewed exactly once, by the customer who requested it. |
 
 ---
 
@@ -901,6 +1082,8 @@ A store and its application. One per user.
 | address, city | TEXT | NN | Business address. |
 | state | TEXT | NN | One of the 36 states or FCT. |
 | businessRegNo | TEXT | nullable | Corporate Affairs Commission (CAC) registration number. |
+| yearsExperience | INTEGER | nullable | Years of experience (0–60), shown on the profile of stores that offer services. |
+| qualifications | TEXT | nullable | Qualifications and licences, for example "COREN registered · NEMSA licensed installer" (≤ 300 characters). |
 | bankCode | TEXT | NN | Payout bank code (Flutterwave bank list). |
 | bankName | TEXT | NN | Bank name resolved from the bank list. |
 | accountNumber | TEXT | NN | 10-digit NUBAN account number. |
@@ -1187,7 +1370,7 @@ Singleton row (`id = 'default'`), created automatically on first read.
 |---|---|---|---|
 | id | TEXT | PK (cuid) | Identifier. |
 | userId | TEXT | NN, FK → user (cascade) | Recipient. |
-| type | TEXT | NN | Event type, for example `order.paid`, `order.shipped`, `payout.requested`, `vendor.approved`. |
+| type | TEXT | NN | Event type, for example `order.paid`, `order.shipped`, `payout.requested`, `vendor.approved`, `service.requested`, `service.quoted`, `service.message`. |
 | title | TEXT | NN | Short title. |
 | body | TEXT | NN | Message text. |
 | link | TEXT | nullable | In-app link to the relevant page. |
@@ -1202,13 +1385,94 @@ Index (`userId`, `readAt`) serves the unread count.
 |---|---|---|---|
 | id | TEXT | PK (cuid) | Identifier. |
 | actorId | TEXT | nullable, FK → user (set null) | Administrator (or `NULL` for system actions such as a transfer webhook). |
-| action | TEXT | NN | Dotted action name, for example `vendor.approve`, `product.reject`, `payout.paid`, `settings.update`. |
-| entityType | TEXT | NN | Affected model name (`VendorProfile`, `Product`, `Payout`, …). |
+| action | TEXT | NN | Dotted action name, for example `vendor.approve`, `product.reject`, `payout.paid`, `settings.update`, `service.suspend`. |
+| entityType | TEXT | NN | Affected model name (`VendorProfile`, `Product`, `Payout`, `Service`, …). |
 | entityId | TEXT | NN | Affected record id. |
 | metadata | JSONB | nullable | Context such as reason, previous and new values. |
 | createdAt | TIMESTAMP(3) | NN | Time of the action. |
 
 Indexes: (`entityType`, `entityId`) to show an entity's history; (`createdAt`) for the chronological log.
+
+### 3.3.24 `service`
+
+An installation, repair or maintenance service offered by a store. Payment for services is arranged directly between customer and provider, so services have no payment, commission or ledger rows.
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| id | TEXT | PK (cuid) | Identifier. |
+| vendorId | TEXT | NN, FK → vendor_profile (cascade), indexed | Provider. |
+| category | TEXT | NN | Service category slug, one of the eight defined in `src/lib/service-categories.ts` (validated by the application). |
+| title | TEXT | NN | Title (5–100 characters). |
+| slug | TEXT | NN, UQ | URL slug for `/services/[slug]`, made unique with a random suffix on collision. |
+| summary | TEXT | NN | One-sentence summary shown on cards (10–160 characters). |
+| description | TEXT | NN | Full description (30–4,000 characters). |
+| priceType | `ServicePriceType` | NN, default `QUOTE` | How the service is priced. |
+| priceKobo | INTEGER | nullable | Fixed or starting price; `NULL` when priced by quote. |
+| priceUnit | TEXT | nullable | Unit of the price, for example "per point" or "per visit". |
+| duration | TEXT | nullable | Typical duration, for example "Same day". |
+| areas | TEXT[] | NN | States the provider covers; requests from other states are refused. |
+| status | `ServiceStatus` | NN, default `ACTIVE` | Visibility. Only `ACTIVE` services of `APPROVED` stores are public. |
+| statusReason | TEXT | nullable | Reason given by an administrator for a suspension. |
+| ratingAvg | DOUBLE PRECISION | NN, default 0 | Average rating of visible reviews (denormalised, §3.6.2). |
+| ratingCount | INTEGER | NN, default 0 | Number of visible reviews (denormalised). |
+| jobsCompleted | INTEGER | NN, default 0 | Number of completed requests (denormalised). |
+| createdAt, updatedAt | TIMESTAMP(3) | NN | Audit timestamps. |
+
+Indexes: (`status`, `category`) for the public directory; `vendorId` for the provider's list.
+
+### 3.3.25 `service_request`
+
+A customer's request for a service, with the provider's quote and the request's life cycle (see the state diagram in [04-uml.md](04-uml.md)).
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| id | TEXT | PK (cuid) | Identifier. |
+| reference | TEXT | NN, UQ | Human-readable reference, for example `SR-261123-4KQ7`. |
+| serviceId | TEXT | NN, FK → service (cascade) | Requested service. |
+| vendorId | TEXT | NN, FK → vendor_profile (cascade) | Provider (copied from the service). |
+| customerId | TEXT | NN, FK → user (cascade) | Customer who made the request. |
+| status | `ServiceRequestStatus` | NN, default `REQUESTED` | Current stage. |
+| details | TEXT | NN | Job description (20–2,000 characters). |
+| address, city, state | TEXT | NN | Where the job is; the state must be one the service covers. |
+| contactPhone | TEXT | NN | Customer's Nigerian phone number. |
+| preferredDate | TIMESTAMP(3) | nullable | Date the customer would like the job done. |
+| quoteKobo | INTEGER | nullable | Latest quoted price. |
+| quoteNote | TEXT | nullable | Provider's message with the quote. |
+| visitDate | TIMESTAMP(3) | nullable | Date proposed by the provider. |
+| quotedAt, acceptedAt, completedAt | TIMESTAMP(3) | nullable | When each stage was reached (`quotedAt` is the latest quote). |
+| closedAt | TIMESTAMP(3) | nullable | When the request was declined or cancelled. |
+| closedBy | TEXT | nullable | `customer` or `provider`. |
+| closeReason | TEXT | nullable | Reason given when declining or cancelling. |
+| createdAt, updatedAt | TIMESTAMP(3) | NN | Audit timestamps. |
+
+Indexes: (`vendorId`, `status`) for the provider's inbox and counts; (`customerId`, `createdAt`) for the customer's list.
+
+### 3.3.26 `service_message`
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| id | TEXT | PK (cuid) | Identifier. |
+| requestId | TEXT | NN, FK → service_request (cascade) | Request the message belongs to. |
+| authorId | TEXT | NN, FK → user (cascade) | Customer or provider who wrote it. |
+| body | TEXT | NN | Message text (1–2,000 characters). Quotes are also posted here, starting "Quote:" or "Revised quote:". |
+| createdAt | TIMESTAMP(3) | NN | Time sent. |
+
+Index (`requestId`, `createdAt`) returns a thread in order.
+
+### 3.3.27 `service_review`
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| id | TEXT | PK (cuid) | Identifier. |
+| requestId | TEXT | NN, UQ, FK → service_request (cascade) | Completed request being reviewed; unique, so one review per job. |
+| serviceId | TEXT | NN, FK → service (cascade) | Reviewed service (for aggregation). |
+| userId | TEXT | NN, FK → user (cascade) | Customer who wrote the review. |
+| rating | INTEGER | NN | 1 to 5. |
+| comment | TEXT | NN | Review text (10–1,000 characters). |
+| isHidden | BOOLEAN | NN, default false | Reserved for moderation; hidden reviews are excluded from pages and ratings. |
+| createdAt | TIMESTAMP(3) | NN | Time posted. |
+
+Index (`serviceId`, `isHidden`) serves the visible reviews of a service and its rating.
 
 ---
 
@@ -1224,6 +1488,9 @@ Indexes: (`entityType`, `entityId`) to show an entity's history; (`createdAt`) f
 | `PaymentStatus` | `PENDING`, `SUCCESSFUL`, `FAILED` | `payment.status` | Verified outcome of a payment attempt. |
 | `LedgerEntryType` | `SALE_CREDIT`, `COMMISSION`, `REVERSAL`, `PAYOUT_DEBIT`, `PAYOUT_REVERSAL`, `ADJUSTMENT` | `ledger_entry.type` | Kind of wallet movement (§3.7). |
 | `PayoutStatus` | `REQUESTED`, `PROCESSING`, `PAID`, `REJECTED`, `FAILED` | `payout.status` | Payout lifecycle. |
+| `ServicePriceType` | `FIXED`, `FROM`, `QUOTE` | `service.priceType` | Fixed price, starting price, or priced after assessment. |
+| `ServiceStatus` | `ACTIVE`, `PAUSED`, `SUSPENDED` | `service.status` | Visibility: paused by the provider, suspended by an administrator. Only `ACTIVE` is public. |
+| `ServiceRequestStatus` | `REQUESTED`, `QUOTED`, `ACCEPTED`, `COMPLETED`, `DECLINED`, `CANCELLED` | `service_request.status` | Request life cycle; transitions are enforced by `src/server/domain/service-request.ts`. |
 
 Native PostgreSQL enum types reject invalid values at the database level, which complements the state-machine checks in the application.
 
@@ -1274,6 +1541,15 @@ In addition to the primary keys, the migration creates the following indexes. Ea
 | payout | (`vendorId`, `status`), `status` | B-tree | Vendor history; administrator queue. |
 | notification | (`userId`, `readAt`) | B-tree | Unread counts and lists. |
 | audit_log | (`entityType`, `entityId`), `createdAt` | B-tree | Entity history; chronological log. |
+| service | `slug` | Unique | Service page lookup. |
+| service | (`status`, `category`) | B-tree | Public directory and category counts. |
+| service | `vendorId` | B-tree | A provider's services. |
+| service_request | `reference` | Unique | Lookup by reference; prevents reuse. |
+| service_request | (`vendorId`, `status`) | B-tree | Provider inbox, status counts and the new-request alert. |
+| service_request | (`customerId`, `createdAt`) | B-tree | Customer's request list; open-request check. |
+| service_message | (`requestId`, `createdAt`) | B-tree | Ordered message threads. |
+| service_review | `requestId` | Unique | One review per completed job. |
+| service_review | (`serviceId`, `isHidden`) | B-tree | Visible reviews and rating aggregation. |
 
 ### 3.5.2 Referential actions
 
@@ -1293,6 +1569,8 @@ In addition to the primary keys, the migration creates the following indexes. Ea
 | ledger_entry → vendor_order, payout | Set null | Entries are kept even if the source record were removed. |
 | review → order_item | Cascade | A review cannot exist without its purchase. |
 | audit_log → user (actor) | Set null | The audit trail is kept even if an actor account is removed. |
+| service → vendor_profile; service_request → service, vendor_profile, user | Cascade | Services carry no financial records (payment is arranged directly), so removing a store or user removes its services and requests. This is also how the demonstration data is removed (`SEED_DEMO_DATA=remove`). |
+| service_message → service_request, user; service_review → service_request, service, user | Cascade | Dependent data of the request. |
 
 ---
 
@@ -1322,6 +1600,9 @@ Some data is intentionally duplicated. In each case the duplication either prese
 | `product.ratingAvg`, `ratingCount` | Aggregate of visible `review.rating` | Used on every product card and for filtering and sorting by rating. Computing an average per product on every catalogue query would require a join and aggregation over all reviews. | `refreshProductRating`, recomputed in the same transaction whenever a review is created, hidden or restored |
 | `product.soldCount` | Sum of `order_item.quantity` for paid shipments | Drives the "best selling" sort and home rail without aggregating order history per request. | `reserveStock` (increment) and `restock` (decrement), in the payment and cancellation transactions |
 | `vendor_profile.bankName`, `accountName` | Flutterwave bank list and account resolution | External data that cannot be joined; stored as verified at application time. | `applyAsVendor`, `updateBankDetails` |
+| `service.ratingAvg`, `ratingCount`, `jobsCompleted` | Aggregate of visible `service_review.rating`; count of `COMPLETED` requests | Shown on every service card and used to order the directory. | `reviewServiceRequest` and `completeServiceRequest`, in the same transaction as the review or completion |
+| `service_request.vendorId` | `service.vendorId` | Lets the provider's inbox, status counts and ownership check use one indexed column. A service never changes store, so the copy cannot drift. | `createServiceRequest` |
+| `service_request.address`, `city`, `state`, `contactPhone` | Customer's address book | The request records where this job is, independent of later address-book edits. | `createServiceRequest` |
 
 Because each derived value is updated inside the same database transaction as the change that affects it, the duplicated values cannot drift from their sources under normal operation.
 
@@ -1340,6 +1621,9 @@ Because each derived value is updated inside the same database transaction as th
 - `user.role` is `TEXT` rather than an enum because the column is owned by the Better Auth admin plugin; the application normalises unknown values to `customer` (`normaliseRole` in `rbac.ts`).
 - `audit_log` uses a **polymorphic reference** (`entityType`, `entityId`) without a foreign key, so that one table can record actions on any kind of entity and entries survive deletion of the entity.
 - `notification.type` is free text, so new notification types can be introduced without migrations.
+- `service.areas` is a PostgreSQL `TEXT[]` array of state names rather than a separate join table. The list is short (at most 37 values), always read and written as a whole, and filtered with the array operator `has` (`areas @> ARRAY[state]`), so a join table would add a table and a join without benefit. Strictly this is a repeating group (not first normal form); it is accepted for the same reasons as the JSONB columns in §3.6.3.
+- `service.category` stores a slug from a fixed list in code (`src/lib/service-categories.ts`) instead of a foreign key to a table, because the eight service categories carry presentation data (icon, photo) and are not edited by administrators. The value is validated by the application (Zod enum).
+- Services have **no payment or ledger rows**. The quote amount (`service_request.quoteKobo`) records what was agreed, but the customer pays the provider directly, so the wallet ledger (§3.7) covers product sales only.
 
 ---
 
@@ -1424,6 +1708,7 @@ Two concurrent payout requests for the same vendor could both read the same avai
 | Data | Content |
 |---|---|
 | Settings | 10 % commission, 3-day hold, ₦2,500 shipping, free shipping from ₦500,000, ₦5,000 minimum payout, manual product approval |
-| Users | 1 administrator, 7 vendor owners (6 approved stores, 1 pending application), 6 customers, each with a default address; all passwords `Password123!` |
-| Catalogue | 12 top-level categories (Electrical, Computer Networking, Phones & Tablets, Laptops & Computers, Audio, TVs & Displays, Gaming, Cameras & Drones, Smart Home, Power & Energy, Accessories, Electronic Components) with 40 sub-categories and specification templates; 47 brands; 105 products with generated SVG images, including one product pending review and one draft |
+| Users | 1 administrator, 11 vendor owners (10 approved stores, 1 pending application), 6 customers, each with a default address; all passwords `Password123!` |
+| Catalogue | 12 top-level categories (Electrical, Computer Networking, Phones & Tablets, Laptops & Computers, Audio, TVs & Displays, Gaming, Cameras & Drones, Smart Home, Power & Energy, Accessories, Electronic Components) with 40 sub-categories and specification templates; 47 brands; 105 products with freely licensed photos (`public/seed/photos/`, credited on `/credits`; a plain placeholder for the few without one), including one product pending review and one draft |
+| Services | 18 services in all eight service categories from 7 providers: four service-only providers (Brightline Electrical Services, SunHarvest Solar Installers, SafeWatch Security Systems, CoolPoint Cooling & Appliance Repairs; `vendor8` to `vendor11`) and three product stores that also offer installation (PowerPlus, Sparkline, NetCore). 21 service requests covering every status (new, quoted, booked, completed, declined, cancelled), with message threads, quotes, 10 reviews of the 11 completed jobs and matching notifications; the demo customer and `vendor8` have requests at every stage |
 | History | 32 paid orders over the last 30 days (the first six placed today, one for each main store, so every vendor has an order to ship) in various fulfilment stages (two with cancelled shipments flagged for refund), with matching order events, stock movements and ledger entries; reviews for about two-thirds of delivered items; up to three payouts (two paid manually, one awaiting approval, each created only if the vendor's available balance allows it); sample notifications and audit entries |

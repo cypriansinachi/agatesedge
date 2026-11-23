@@ -26,6 +26,12 @@ flowchart LR
     V20(["Change payout bank account"])
     V21(["Search, filter and sort tables"])
     V22(["Export table to CSV"])
+    V23(["Create, pause or delete service"])
+    V24(["Answer service requests"])
+    V25(["Send or revise quote"])
+    V26(["Decline or cancel request"])
+    V27(["Mark job completed"])
+    V28(["Message customer"])
   end
 
   FLW["«external system»<br/>Flutterwave"]
@@ -45,6 +51,12 @@ flowchart LR
   Vendor --- V19
   Vendor --- V20
   Vendor --- V21
+  Vendor --- V23
+  Vendor --- V24
+  V24 -.->|«extend»| V25
+  V24 -.->|«extend»| V26
+  V24 -.->|«extend»| V27
+  V24 -.->|«extend»| V28
   V22 -.->|«extend»| V21
   V1 -.->|«include»| V2
   V4 -.->|«extend»| V1

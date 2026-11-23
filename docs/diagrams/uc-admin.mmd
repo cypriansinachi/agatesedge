@@ -25,6 +25,8 @@ flowchart LR
     A20(["Browse audit log"])
     A21(["Search, filter and sort tables"])
     A22(["Export table to CSV"])
+    A23(["Suspend or reinstate service"])
+    A24(["View service requests"])
   end
 
   FLW["«external system»<br/>Flutterwave"]
@@ -45,6 +47,8 @@ flowchart LR
   Admin --- A19
   Admin --- A20
   Admin --- A21
+  Admin --- A23
+  Admin --- A24
   A22 -.->|«extend»| A21
   A9 -.->|«extend»| A10
   A9 -.->|«extend»| A11

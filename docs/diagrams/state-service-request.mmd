@@ -1,0 +1,23 @@
+stateDiagram-v2
+  direction LR
+  [*] --> REQUESTED : customer sends request
+  REQUESTED --> QUOTED : provider sends quote
+  QUOTED --> QUOTED : provider revises quote
+  QUOTED --> ACCEPTED : customer accepts quote
+  ACCEPTED --> COMPLETED : provider marks job completed
+  REQUESTED --> DECLINED : provider declines with reason
+  QUOTED --> DECLINED : provider declines with reason
+  REQUESTED --> CANCELLED : customer cancels with reason
+  QUOTED --> CANCELLED : customer cancels with reason
+  ACCEPTED --> CANCELLED : customer or provider cancels with reason
+  COMPLETED --> [*]
+  DECLINED --> [*]
+  CANCELLED --> [*]
+  note right of ACCEPTED
+    Provider's phone number and
+    email shown to the customer
+  end note
+  note right of COMPLETED
+    One review per request;
+    thread stays open
+  end note
