@@ -256,6 +256,8 @@ export async function getStorefront(slug: string) {
       city: true,
       state: true,
       createdAt: true,
+      yearsExperience: true,
+      qualifications: true,
     },
   });
   if (!vendor) return null;

@@ -3,12 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { ServiceGrid } from "@/components/services/service-card";
 import { CategoryIcon } from "@/components/storefront/category-icon";
 import { ProductGrid, ProductGridSkeleton } from "@/components/storefront/product-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CATEGORY_IMAGES, HOME_IMAGES } from "@/lib/site-images";
 import { getCachedCategoryTree, getCachedHomeRails } from "@/server/queries/cached";
+import { listFeaturedServices } from "@/server/services/service-listing.service";
 
 export default function HomePage() {
   return (
@@ -50,6 +52,10 @@ export default function HomePage() {
           <CategoryTiles />
         </Suspense>
       </section>
+
+      <Suspense fallback={null}>
+        <HomeServices />
+      </Suspense>
 
       <Suspense
         fallback={
@@ -214,6 +220,22 @@ async function CategoryTiles() {
   );
 }
 
+/** Featured services from approved engineers; hidden until at least one service is live. */
+async function HomeServices() {
+  await connection();
+  const services = await listFeaturedServices(4);
+  if (services.length === 0) return null;
+  return (
+    <section className="container-page py-6">
+      <SectionHeading title="Hire an engineer" href="/services" linkText="All services" />
+      <p className="text-muted-foreground -mt-1 mb-4 text-sm">
+        Electricians, solar installers and technicians from approved providers. Send a request, get a quote, pay when the job is done.
+      </p>
+      <ServiceGrid services={services} />
+    </section>
+  );
+}
+
 async function HomeRails() {
   await connection();
   const rails = await getCachedHomeRails();
@@ -250,10 +272,10 @@ function SellBanner() {
     <section className="container-page py-8">
       <div className="bg-muted/50 flex flex-col items-start justify-between gap-5 rounded-lg border p-6 md:flex-row md:items-center md:p-8">
         <div className="max-w-2xl space-y-1">
-          <h2 className="text-xl font-semibold">Do you sell electrical or electronic products?</h2>
+          <h2 className="text-xl font-semibold">Do you sell electrical products or offer installation services?</h2>
           <p className="text-muted-foreground">
-            Open a store on Agatesedge. List your stock, receive orders from across Nigeria and get paid to your bank account after
-            each delivery.
+            Open a store on Agatesedge. List your stock and receive orders from across Nigeria, or list your installation and repair
+            work and receive job requests from customers near you.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-4">

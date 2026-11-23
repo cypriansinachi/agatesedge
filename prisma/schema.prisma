@@ -40,6 +40,10 @@ model User {
   notifications Notification[]
   auditLogs     AuditLog[]
 
+  serviceRequests ServiceRequest[]
+  serviceMessages ServiceMessage[]
+  serviceReviews  ServiceReview[]
+
   @@map("user")
 }
 
@@ -103,34 +107,38 @@ enum VendorStatus {
 }
 
 model VendorProfile {
-  id            String       @id @default(cuid())
-  userId        String       @unique
-  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  storeName     String
-  slug          String       @unique
-  description   String?
-  logoUrl       String?
-  phone         String
-  businessEmail String
-  address       String
-  city          String
-  state         String
-  businessRegNo String? // CAC registration number (optional)
-  bankCode      String
-  bankName      String
-  accountNumber String
-  accountName   String
-  status        VendorStatus @default(PENDING)
-  statusReason  String? // reason for rejection / suspension
-  commissionBps Int? // per-vendor override of the platform commission
-  approvedAt    DateTime?
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
+  id              String       @id @default(cuid())
+  userId          String       @unique
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storeName       String
+  slug            String       @unique
+  description     String?
+  logoUrl         String?
+  phone           String
+  businessEmail   String
+  address         String
+  city            String
+  state           String
+  businessRegNo   String? // CAC registration number (optional)
+  yearsExperience Int? // shown on service providers' profiles
+  qualifications  String? // e.g. "COREN registered · NEMSA licensed installer"
+  bankCode        String
+  bankName        String
+  accountNumber   String
+  accountName     String
+  status          VendorStatus @default(PENDING)
+  statusReason    String? // reason for rejection / suspension
+  commissionBps   Int? // per-vendor override of the platform commission
+  approvedAt      DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
 
-  products      Product[]
-  vendorOrders  VendorOrder[]
-  ledgerEntries LedgerEntry[]
-  payouts       Payout[]
+  products        Product[]
+  vendorOrders    VendorOrder[]
+  ledgerEntries   LedgerEntry[]
+  payouts         Payout[]
+  services        Service[]
+  serviceRequests ServiceRequest[]
 
   @@index([status])
   @@map("vendor_profile")
@@ -570,4 +578,127 @@ model AuditLog {
   @@index([entityType, entityId])
   @@index([createdAt])
   @@map("audit_log")
+}
+
+// ---------------------------------------------------------------- services
+// Approved sellers (individual engineers or firms) list services such as
+// installation and repairs. Customers request a specific service, the provider
+// replies with a quote, and both sides talk in a message thread. Payment for a
+// service is arranged directly between customer and provider.
+
+enum ServicePriceType {
+  FIXED // a set price for the job
+  FROM // a starting price; the quote confirms the final price
+  QUOTE // priced after the provider assesses the job
+}
+
+enum ServiceStatus {
+  ACTIVE
+  PAUSED // hidden by the provider
+  SUSPENDED // hidden by an administrator
+}
+
+enum ServiceRequestStatus {
+  REQUESTED // waiting for the provider's quote
+  QUOTED // quote sent, waiting for the customer
+  ACCEPTED // customer accepted the quote; job booked
+  COMPLETED
+  DECLINED // provider turned the job down
+  CANCELLED // withdrawn by the customer, or cancelled after booking
+}
+
+model Service {
+  id            String           @id @default(cuid())
+  vendorId      String
+  vendor        VendorProfile    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  category      String // slug from src/lib/service-categories.ts
+  title         String
+  slug          String           @unique
+  summary       String
+  description   String
+  priceType     ServicePriceType @default(QUOTE)
+  priceKobo     Int? // required for FIXED and FROM
+  priceUnit     String? // e.g. "per point", "per visit"
+  duration      String? // e.g. "Same day", "2 to 3 days"
+  areas         String[] // states the provider covers
+  status        ServiceStatus    @default(ACTIVE)
+  statusReason  String? // reason for an admin suspension
+  ratingAvg     Float            @default(0)
+  ratingCount   Int              @default(0)
+  jobsCompleted Int              @default(0)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  requests ServiceRequest[]
+  reviews  ServiceReview[]
+
+  @@index([status, category])
+  @@index([vendorId])
+  @@map("service")
+}
+
+model ServiceRequest {
+  id            String               @id @default(cuid())
+  reference     String               @unique // e.g. SR-261123-4KQ7
+  serviceId     String
+  service       Service              @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  vendorId      String
+  vendor        VendorProfile        @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  customerId    String
+  customer      User                 @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  status        ServiceRequestStatus @default(REQUESTED)
+  details       String // what the customer needs done
+  address       String
+  city          String
+  state         String
+  contactPhone  String
+  preferredDate DateTime?
+  quoteKobo     Int?
+  quoteNote     String?
+  visitDate     DateTime? // proposed date for the visit or job
+  quotedAt      DateTime?
+  acceptedAt    DateTime?
+  completedAt   DateTime?
+  closedAt      DateTime? // declined or cancelled
+  closedBy      String? // customer | provider
+  closeReason   String?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  messages ServiceMessage[]
+  review   ServiceReview?
+
+  @@index([vendorId, status])
+  @@index([customerId, createdAt])
+  @@map("service_request")
+}
+
+model ServiceMessage {
+  id        String         @id @default(cuid())
+  requestId String
+  request   ServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime       @default(now())
+
+  @@index([requestId, createdAt])
+  @@map("service_message")
+}
+
+model ServiceReview {
+  id        String         @id @default(cuid())
+  requestId String         @unique // one review per completed job
+  request   ServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  serviceId String
+  service   Service        @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int // 1..5
+  comment   String
+  isHidden  Boolean        @default(false)
+  createdAt DateTime       @default(now())
+
+  @@index([serviceId, isHidden])
+  @@map("service_review")
 }

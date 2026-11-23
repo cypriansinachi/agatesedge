@@ -24,15 +24,15 @@ import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { hashPassword } from "better-auth/crypto";
-import { addDays, addHours, addMinutes, format, subDays } from "date-fns";
+import { addDays, addHours, addMinutes, format, setHours, startOfDay, subDays } from "date-fns";
 import { db } from "../src/lib/db";
-import { slugify } from "../src/lib/format";
-import { nairaToKobo } from "../src/lib/money";
+import { formatDate, slugify } from "../src/lib/format";
+import { formatNaira, nairaToKobo } from "../src/lib/money";
 import { releaseDate } from "../src/server/domain/ledger";
 import { deriveOrderStatus } from "../src/server/domain/order-state";
 import { quoteCheckout } from "../src/server/domain/pricing";
 import { productSvg } from "./product-art";
-import { BRANDS, CATEGORIES, CUSTOMERS, PRODUCTS, REVIEW_SNIPPETS, VENDORS } from "./seed-data";
+import { BRANDS, CATEGORIES, CUSTOMERS, PRODUCTS, REVIEW_SNIPPETS, SERVICE_JOBS, SERVICES, VENDORS } from "./seed-data";
 
 const PASSWORD = "Password123!";
 const DEMO_EMAIL_DOMAIN = "@demo.test";
@@ -128,6 +128,7 @@ async function removeDemoData() {
   const users = await db.user.findMany({ where: { email: { endsWith: DEMO_EMAIL_DOMAIN } }, select: { id: true } });
   const userIds = users.map((u) => u.id);
   const vendorIds = (await db.vendorProfile.findMany({ where: { userId: { in: userIds } }, select: { id: true } })).map((v) => v.id);
+  const serviceIds = (await db.service.findMany({ where: { vendorId: { in: vendorIds } }, select: { id: true } })).map((s) => s.id);
   const orders = await db.order.findMany({
     where: { OR: [{ userId: { in: userIds } }, { vendorOrders: { some: { vendorId: { in: vendorIds } } } }] },
     select: { id: true, vendorOrders: { select: { id: true } } },
@@ -139,8 +140,8 @@ async function removeDemoData() {
     db.ledgerEntry.deleteMany({ where: { OR: [{ vendorId: { in: vendorIds } }, { vendorOrderId: { in: vendorOrderIds } }] } }),
     db.payout.deleteMany({ where: { vendorId: { in: vendorIds } } }),
     db.order.deleteMany({ where: { id: { in: orderIds } } }),
-    db.auditLog.deleteMany({ where: { entityId: { in: vendorIds } } }),
-    // cascades to stores, products, images, reviews, addresses, carts and notifications
+    db.auditLog.deleteMany({ where: { entityId: { in: [...vendorIds, ...serviceIds] } } }),
+    // cascades to stores, products, services and service requests, reviews, addresses, carts and notifications
     db.user.deleteMany({ where: { id: { in: userIds } } }),
   ]);
   console.log(
@@ -266,6 +267,8 @@ async function loadDemoData(showcase: boolean) {
         accountName: v.ownerName.toUpperCase(),
         status: v.status,
         commissionBps: v.commissionBps ?? null,
+        yearsExperience: v.yearsExperience ?? null,
+        qualifications: v.qualifications ?? null,
         approvedAt: v.status === "APPROVED" ? addDays(createdAt, 1) : null,
         createdAt,
       },
@@ -543,6 +546,140 @@ async function loadDemoData(showcase: boolean) {
     });
   }
 
+  // -------------------------------------------------------------- services
+  console.log("Creating services and service requests…");
+  const serviceByKey = new Map<string, { id: string; vendorId: string; vendorUserId: string; title: string; storeName: string }>();
+  for (const [i, sv] of SERVICES.entries()) {
+    const vendor = vendorIdByKey.get(sv.vendor)!;
+    const created = await db.service.create({
+      data: {
+        vendorId: vendor.id,
+        category: sv.category,
+        title: sv.title,
+        slug: slugify(sv.title),
+        summary: sv.summary,
+        description: sv.description,
+        priceType: sv.priceType,
+        priceKobo: sv.price != null ? nairaToKobo(sv.price) : null,
+        priceUnit: sv.priceUnit ?? null,
+        duration: sv.duration ?? null,
+        areas: sv.areas,
+        createdAt: subDays(now, 80 - i),
+      },
+    });
+    const storeName = VENDORS.find((v) => v.key === sv.vendor)!.storeName;
+    serviceByKey.set(sv.key, { id: created.id, vendorId: vendor.id, vendorUserId: vendor.userId, title: created.title, storeName });
+  }
+
+  const customerByEmail = new Map(CUSTOMERS.map((c, i) => [c.email, { ...c, id: customerIds[i] }]));
+  const latest = addMinutes(now, -10);
+  const clamp = (d: Date) => (d > latest ? latest : d);
+  for (const [i, job] of SERVICE_JOBS.entries()) {
+    const service = serviceByKey.get(job.service)!;
+    const customer = customerByEmail.get(job.customer)!;
+    // Demo jobs come in during working hours; today's arrive shortly before the seed runs.
+    const workday = addMinutes(setHours(startOfDay(subDays(now, job.daysAgo)), between(8, 14)), between(0, 59));
+    const createdAt = workday < latest ? workday : addMinutes(now, -between(40, 180));
+    const before = job.messages ?? [];
+    const after = job.afterQuote ?? [];
+    const quotedAt = job.quote != null ? clamp(addMinutes(createdAt, (before.length + 1) * 45 + between(30, 240))) : null;
+    const booked = job.status === "ACCEPTED" || job.status === "COMPLETED";
+    const acceptedAt = booked && quotedAt ? clamp(addMinutes(quotedAt, (after.length + 1) * 50 + between(30, 300))) : null;
+    const completedAt = job.status === "COMPLETED" && acceptedAt ? clamp(addDays(acceptedAt, between(1, 3))) : null;
+    const closed = job.status === "DECLINED" || job.status === "CANCELLED";
+    const closedAt = closed ? clamp(addHours(quotedAt ?? createdAt, between(4, 24))) : null;
+    const visitDate = quotedAt ? addDays(quotedAt, between(2, 5)) : null;
+
+    const request = await db.serviceRequest.create({
+      data: {
+        reference: `SR-${format(createdAt, "yyMMdd")}-D${String(i + 1).padStart(3, "0")}`,
+        serviceId: service.id,
+        vendorId: service.vendorId,
+        customerId: customer.id,
+        status: job.status,
+        details: job.details,
+        address: customer.line1,
+        city: customer.city,
+        state: customer.state,
+        contactPhone: customer.phone,
+        preferredDate: job.status === "REQUESTED" ? addDays(now, 4) : null,
+        quoteKobo: job.quote != null ? nairaToKobo(job.quote) : null,
+        quoteNote: job.quoteNote ?? null,
+        visitDate,
+        quotedAt,
+        acceptedAt,
+        completedAt,
+        closedAt,
+        closedBy: job.status === "DECLINED" ? "provider" : job.status === "CANCELLED" ? "customer" : null,
+        closeReason: job.closeReason ?? null,
+        createdAt,
+        updatedAt: closedAt ?? completedAt ?? acceptedAt ?? quotedAt ?? createdAt,
+      },
+    });
+
+    const author = (who: "customer" | "provider") => (who === "customer" ? customer.id : service.vendorUserId);
+    const messages = [
+      ...before.map(([who, body], k) => ({ authorId: author(who), body, createdAt: clamp(addMinutes(createdAt, (k + 1) * 45)) })),
+      ...(quotedAt && job.quote != null
+        ? [
+            {
+              authorId: service.vendorUserId,
+              body: `Quote: ${formatNaira(nairaToKobo(job.quote))}${visitDate ? ` · proposed date ${formatDate(visitDate)}` : ""}\n${job.quoteNote ?? ""}`.trim(),
+              createdAt: quotedAt,
+            },
+          ]
+        : []),
+      ...after.map(([who, body], k) => ({ authorId: author(who), body, createdAt: clamp(addMinutes(quotedAt ?? createdAt, (k + 1) * 50)) })),
+    ];
+    if (messages.length) await db.serviceMessage.createMany({ data: messages.map((m) => ({ ...m, requestId: request.id })) });
+
+    if (job.rating && completedAt) {
+      await db.serviceReview.create({
+        data: {
+          requestId: request.id,
+          serviceId: service.id,
+          userId: customer.id,
+          rating: job.rating,
+          comment: job.review ?? "",
+          createdAt: clamp(addHours(completedAt, between(2, 30))),
+        },
+      });
+    }
+    if (job.status === "REQUESTED") {
+      await db.notification.create({
+        data: {
+          userId: service.vendorUserId,
+          type: "service.requested",
+          title: "New service request",
+          body: `${customer.name} requested "${service.title}" in ${customer.city}, ${customer.state}.`,
+          link: `/vendor/service-requests/${request.id}`,
+          createdAt,
+        },
+      });
+    } else if (job.status === "QUOTED") {
+      await db.notification.create({
+        data: {
+          userId: customer.id,
+          type: "service.quoted",
+          title: "You have a quote",
+          body: `${service.storeName} quoted ${formatNaira(nairaToKobo(job.quote ?? 0))} for "${service.title}".`,
+          link: `/account/services/${request.id}`,
+          createdAt: quotedAt ?? createdAt,
+        },
+      });
+    }
+  }
+  for (const sv of serviceByKey.values()) {
+    const [jobs, rating] = await Promise.all([
+      db.serviceRequest.count({ where: { serviceId: sv.id, status: "COMPLETED" } }),
+      db.serviceReview.aggregate({ where: { serviceId: sv.id }, _avg: { rating: true }, _count: { _all: true } }),
+    ]);
+    await db.service.update({
+      where: { id: sv.id },
+      data: { jobsCompleted: jobs, ratingAvg: Math.round((rating._avg.rating ?? 0) * 10) / 10, ratingCount: rating._count._all },
+    });
+  }
+
   // -------------------------------------------------------- notifications
   const vendor1 = vendorIdByKey.get("gadgethub")!;
   await db.notification.createMany({
@@ -572,6 +709,8 @@ async function loadDemoData(showcase: boolean) {
     orders: await db.order.count(),
     reviews: await db.review.count(),
     payouts: await db.payout.count(),
+    services: await db.service.count(),
+    serviceRequests: await db.serviceRequest.count(),
   };
   console.log(showcase ? "[demo] demo data loaded:" : "Seed complete:", counts);
   console.log(`\nDemo accounts (password: ${PASSWORD})`);
@@ -579,6 +718,7 @@ async function loadDemoData(showcase: boolean) {
   console.log("  vendor1@demo.test   – Gadget Hub Lagos (vendor2–4 also available)");
   console.log("  vendor5@demo.test   – pending vendor application");
   console.log("  customer@demo.test  – customer");
+  console.log("  vendor8@demo.test   – Brightline Electrical Services (engineer; vendor9–11 offer services too)");
   if (showcase) console.log("  (administrator: your own ADMIN_EMAIL account; remove the demo with SEED_DEMO_DATA=remove)");
 }
 

@@ -1104,5 +1104,61 @@
   "author": "David Hawgood",
   "license": "CC BY-SA 2.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "site/services/air-conditioning": {
+  "file": "Air conditioner repair, Nigeria.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Air_conditioner_repair,_Nigeria.jpg",
+  "author": "Adeboy10",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "site/services/appliance-repair": {
+  "file": "Precision in Repair, The Art of Electronics Restoration.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Precision_in_Repair,_The_Art_of_Electronics_Restoration.jpg",
+  "author": "Jameswasswa",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "site/services/cctv-security": {
+  "file": "Solar Powered 4G PTZ CCTV Camera Installation Chennai.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Solar_Powered_4G_PTZ_CCTV_Camera_Installation_Chennai.jpg",
+  "author": "Eyetechsecurities",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+ },
+ "site/services/electrical-installation": {
+  "file": "Electrician Mike Hughes Installing Meter Base.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Electrician_Mike_Hughes_Installing_Meter_Base.jpg",
+  "author": "Team Massachusetts 4D Home",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "site/services/electrical-repairs": {
+  "file": "U.S. Navy Interior Communications Electrician 2nd Class Allen Trent, assigned to the amphibious assault ship USS America (LHA 6), uses a multimeter to test continuity on a telephone connection box in 140907-N-FR671-100.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:U.S._Navy_Interior_Communications_Electrician_2nd_Class_Allen_Trent,_assigned_to_the_amphibious_assault_ship_USS_America_(LHA_6),_uses_a_multimeter_to_test_continuity_on_a_telephone_connection_box_in_140907-N-FR671-100.jpg",
+  "author": "MC2 Jonathan A. Colon",
+  "license": "Public domain",
+  "licenseUrl": null
+ },
+ "site/services/generator-services": {
+  "file": "Generator repaira.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Generator_repaira.jpg",
+  "author": "Bigcee007",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "site/services/networking-cabling": {
+  "file": "Telecommunications technician.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Telecommunications_technician.jpg",
+  "author": "U.S. Department of Agriculture Lance Cheung/Multimedia PhotoJournalist",
+  "license": "Public domain",
+  "licenseUrl": null
+ },
+ "site/services/solar-inverter": {
+  "file": "Solar panel installation at Grange farm.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Solar_panel_installation_at_Grange_farm.jpg",
+  "author": "Kristian Buus / 1010 Climate Action",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
  }
 }

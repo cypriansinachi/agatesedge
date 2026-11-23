@@ -1,12 +1,13 @@
 "use client";
 
-import { Bell, Heart, MapPin, Package, User } from "lucide-react";
+import { Bell, Heart, MapPin, Package, User, Wrench } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/account/orders", label: "Orders", icon: Package },
+  { href: "/account/services", label: "Service requests", icon: Wrench },
   { href: "/account/wishlist", label: "Wishlist", icon: Heart },
   { href: "/account/addresses", label: "Addresses", icon: MapPin },
   { href: "/account/notifications", label: "Notifications", icon: Bell },

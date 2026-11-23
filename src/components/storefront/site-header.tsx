@@ -1,4 +1,4 @@
-import { ChevronDown, Menu, ShoppingCart } from "lucide-react";
+import { ChevronDown, Menu, ShoppingCart, Wrench } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -24,6 +24,9 @@ export function SiteHeader() {
         <div className="container-page flex h-8 items-center justify-between gap-4">
           <p>Delivery across Nigeria · Pay by card, bank transfer or USSD</p>
           <nav aria-label="Shortcuts" className="flex items-center gap-5">
+            <Link href="/services" className="hover:text-white hover:underline">
+              Hire an engineer
+            </Link>
             <Link href="/sell" className="hover:text-white hover:underline">
               Sell on Agatesedge
             </Link>
@@ -80,12 +83,15 @@ async function CategoryBar() {
   await connection();
   const categories = await getCachedCategoryTree();
   // Show what fits on one line at desktop widths; the rest go under "More".
-  const inline = categories.slice(0, 9);
-  const more = categories.slice(9);
+  const inline = categories.slice(0, 8);
+  const more = categories.slice(8);
   return (
     <>
       <Link href="/products" className="font-medium whitespace-nowrap underline-offset-4 hover:underline">
         All products
+      </Link>
+      <Link href="/services" className="text-primary font-medium whitespace-nowrap underline-offset-4 hover:underline">
+        Services
       </Link>
       {inline.map((c) => (
         <Link
@@ -125,7 +131,11 @@ async function MobileCategoryList() {
           {c.name}
         </Link>
       ))}
-      <Link href="/sell" className="text-primary mt-4 px-3 py-2 text-sm font-medium">
+      <Link href="/services" className="hover:bg-muted mt-2 flex items-center gap-2 rounded-md border-t px-3 py-2 pt-3 text-sm font-medium">
+        <Wrench className="size-4" />
+        Hire an engineer
+      </Link>
+      <Link href="/sell" className="text-primary mt-2 px-3 py-2 text-sm font-medium">
         Sell on Agatesedge
       </Link>
     </nav>

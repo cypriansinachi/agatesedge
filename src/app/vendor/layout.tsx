@@ -25,6 +25,13 @@ const NAV: NavSection[] = [
     ],
   },
   {
+    label: "Services",
+    items: [
+      { href: "/vendor/services", label: "My services", icon: "services" },
+      { href: "/vendor/service-requests", label: "Service requests", icon: "requests" },
+    ],
+  },
+  {
     label: "Store",
     items: [{ href: "/vendor/settings", label: "Store settings", icon: "settings" }],
   },

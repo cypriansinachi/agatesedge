@@ -4,6 +4,7 @@ import {
   BadgeDollarSign,
   BarChart3,
   Boxes,
+  ClipboardList,
   FolderTree,
   LayoutDashboard,
   type LucideIcon,
@@ -18,6 +19,7 @@ import {
   Users,
   Wallet,
   Warehouse,
+  Wrench,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -48,6 +50,8 @@ export const NAV_ICONS = {
   money: BadgeDollarSign,
   receipt: Receipt,
   boxes: Boxes,
+  services: Wrench,
+  requests: ClipboardList,
 } satisfies Record<string, LucideIcon>;
 
 export type NavIcon = keyof typeof NAV_ICONS;

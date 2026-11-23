@@ -68,6 +68,11 @@ const STATUS_STYLES: Record<string, string> = {
   REQUESTED: "bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300",
   PROCESSING: "bg-sky-100 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300",
   SHIPPED: "bg-indigo-100 dark:bg-indigo-500/15 text-indigo-800 dark:text-indigo-300",
+  // service requests and listings
+  QUOTED: "bg-sky-100 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300",
+  ACCEPTED: "bg-indigo-100 dark:bg-indigo-500/15 text-indigo-800 dark:text-indigo-300",
+  DECLINED: "bg-rose-100 dark:bg-rose-500/15 text-rose-800 dark:text-rose-300",
+  PAUSED: "bg-zinc-100 dark:bg-zinc-500/20 text-zinc-700 dark:text-zinc-300",
   DRAFT: "bg-zinc-100 dark:bg-zinc-500/20 text-zinc-700 dark:text-zinc-300",
   ARCHIVED: "bg-zinc-100 dark:bg-zinc-500/20 text-zinc-700 dark:text-zinc-300",
   REJECTED: "bg-rose-100 dark:bg-rose-500/15 text-rose-800 dark:text-rose-300",

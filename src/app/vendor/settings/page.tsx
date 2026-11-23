@@ -78,6 +78,12 @@ async function Settings() {
                 ))}
               </NativeSelect>
             </FormField>
+            <FormField name="yearsExperience" label="Years of experience" hint="Shown on your services. Leave blank if you only sell products.">
+              <Input id="yearsExperience" name="yearsExperience" type="number" min={0} max={60} defaultValue={vendor.yearsExperience ?? ""} />
+            </FormField>
+            <FormField name="qualifications" label="Qualifications and licences" hint="e.g. COREN registered · NEMSA licensed electrical installer">
+              <Input id="qualifications" name="qualifications" maxLength={300} defaultValue={vendor.qualifications ?? ""} />
+            </FormField>
             <div className="sm:col-span-2">
               <SubmitButton>Save profile</SubmitButton>
             </div>

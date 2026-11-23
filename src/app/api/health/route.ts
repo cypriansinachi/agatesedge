@@ -12,10 +12,15 @@ export async function GET() {
   await connection();
   const started = Date.now();
   let database: "ok" | "unreachable" = "ok";
-  let counts: { categories: number; products: number; users: number } | null = null;
+  let counts: { categories: number; products: number; services: number; users: number } | null = null;
   try {
-    const [categories, products, users] = await Promise.all([db.category.count(), db.product.count(), db.user.count()]);
-    counts = { categories, products, users };
+    const [categories, products, services, users] = await Promise.all([
+      db.category.count(),
+      db.product.count(),
+      db.service.count(),
+      db.user.count(),
+    ]);
+    counts = { categories, products, services, users };
   } catch (error) {
     database = "unreachable";
     console.error("[health] database check failed", error);

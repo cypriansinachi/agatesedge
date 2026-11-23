@@ -263,6 +263,8 @@ export interface SeedVendor {
   accountNumber: string;
   status: "APPROVED" | "PENDING";
   commissionBps?: number;
+  yearsExperience?: number;
+  qualifications?: string;
 }
 
 export const VENDORS: SeedVendor[] = [
@@ -326,6 +328,8 @@ export const VENDORS: SeedVendor[] = [
     bankName: "United Bank For Africa",
     accountNumber: "1012345674",
     status: "APPROVED",
+    yearsExperience: 7,
+    qualifications: "Certified inverter and solar installer",
   },
   {
     key: "soundvision",
@@ -356,6 +360,8 @@ export const VENDORS: SeedVendor[] = [
     bankName: "First Bank of Nigeria",
     accountNumber: "3012345676",
     status: "APPROVED",
+    yearsExperience: 9,
+    qualifications: "NEMSA licensed electrical installer",
   },
   {
     key: "netcore",
@@ -371,7 +377,79 @@ export const VENDORS: SeedVendor[] = [
     bankName: "Sterling Bank",
     accountNumber: "0072345677",
     status: "APPROVED",
-  }
+    yearsExperience: 11,
+    qualifications: "Cisco CCNA · certified structured cabling installer",
+  },
+  // Service providers: engineers and technicians who mainly sell their work.
+  {
+    key: "brightline",
+    ownerName: "Chinedu Okeke",
+    email: "vendor8@demo.test",
+    storeName: "Brightline Electrical Services",
+    description:
+      "Residential and commercial electrical contractor. Wiring, distribution boards, changeovers, fault finding and safety inspections, done neatly and to code.",
+    city: "Surulere",
+    state: "Lagos",
+    address: "27 Adeniran Ogunsanya Street",
+    phone: "08031234508",
+    bankCode: "058",
+    bankName: "Guaranty Trust Bank",
+    accountNumber: "0212345678",
+    status: "APPROVED",
+    yearsExperience: 12,
+    qualifications: "COREN registered engineer · NEMSA licensed electrical installer",
+  },
+  {
+    key: "sunharvest",
+    ownerName: "Ngozi Eze",
+    email: "vendor9@demo.test",
+    storeName: "SunHarvest Solar Installers",
+    description: "Solar and inverter systems for homes, clinics and small offices in Abuja and the North. Free load assessment before every quote.",
+    city: "Gwarinpa",
+    state: "FCT",
+    address: "Plot 112, 3rd Avenue",
+    phone: "08061234509",
+    bankCode: "057",
+    bankName: "Zenith Bank",
+    accountNumber: "2212345679",
+    status: "APPROVED",
+    yearsExperience: 8,
+    qualifications: "NAPTIN certified solar PV installer",
+  },
+  {
+    key: "safewatch",
+    ownerName: "Ebiye Tamuno",
+    email: "vendor10@demo.test",
+    storeName: "SafeWatch Security Systems",
+    description: "CCTV, alarms, electric fencing and office networks for homes, estates and businesses. Based in Port Harcourt, working across the South and in Lagos and Abuja.",
+    city: "Port Harcourt",
+    state: "Rivers",
+    address: "41 Trans-Amadi Road",
+    phone: "08091234510",
+    bankCode: "044",
+    bankName: "Access Bank",
+    accountNumber: "0812345680",
+    status: "APPROVED",
+    yearsExperience: 6,
+    qualifications: "Certified CCTV and access-control installer",
+  },
+  {
+    key: "coolpoint",
+    ownerName: "Bisi Adebayo",
+    email: "vendor11@demo.test",
+    storeName: "CoolPoint Cooling & Appliance Repairs",
+    description: "Air-conditioner installation and servicing, generator maintenance and appliance repairs in Ibadan, Lagos and the South-West.",
+    city: "Ibadan",
+    state: "Oyo",
+    address: "5 Iwo Road, Agodi Gate",
+    phone: "08051234511",
+    bankCode: "035",
+    bankName: "Wema Bank",
+    accountNumber: "0312345681",
+    status: "APPROVED",
+    yearsExperience: 10,
+    qualifications: "City & Guilds refrigeration and air-conditioning",
+  },
 ];
 
 export const CUSTOMERS = [
@@ -536,3 +614,381 @@ export const REVIEW_SNIPPETS: Record<number, Array<{ title: string; comment: str
     { title: "Okay", comment: "It works, but not as impressive as I expected. Customer service was responsive though." },
   ],
 };
+
+// ------------------------------------------------------------------ services
+
+export interface SeedService {
+  key: string;
+  vendor: string;
+  category: string;
+  title: string;
+  summary: string;
+  description: string;
+  priceType: "FIXED" | "FROM" | "QUOTE";
+  price?: number;
+  priceUnit?: string;
+  duration?: string;
+  areas: string[];
+}
+
+const SOUTH_WEST = ["Lagos", "Ogun", "Oyo", "Osun"];
+
+export const SERVICES: SeedService[] = [
+  {
+    key: "rewire",
+    vendor: "brightline",
+    category: "electrical-installation",
+    title: "House wiring and rewiring",
+    summary: "Full wiring for new builds, or rewiring of older homes with new cables, boxes and a modern distribution board.",
+    description:
+      "For new buildings and for older homes where cables are undersized, brittle or overloaded.\n\nWhat's included: a site visit and load list, a wiring plan, conduit and cabling (2.5mm² sockets, 1.5mm² lighting, 4mm²/6mm² for heavy appliances), switches and sockets, a new distribution board with properly rated breakers, earthing, and a test certificate at the end.\n\nMaterials are quoted separately so you can supply your own or buy through us. Six-month workmanship warranty.",
+    priceType: "FROM",
+    price: 350_000,
+    priceUnit: "per 3-bedroom flat",
+    duration: "4 to 7 days",
+    areas: ["Lagos", "Ogun"],
+  },
+  {
+    key: "db-changeover",
+    vendor: "brightline",
+    category: "electrical-installation",
+    title: "Distribution board and changeover installation",
+    summary: "Replace an old fuse box with a new distribution board and install a manual or automatic changeover.",
+    description:
+      "Swaps an old or overloaded fuse box for a new distribution board with correctly rated MCBs and an RCD, and installs a changeover so generator and grid power can never meet.\n\nIncludes labelling every circuit and testing each one. Price covers labour for a board of up to 12 ways; the board, breakers and changeover switch are supplied at cost or by you.",
+    priceType: "FIXED",
+    price: 85_000,
+    duration: "1 day",
+    areas: ["Lagos", "Ogun"],
+  },
+  {
+    key: "fault-finding",
+    vendor: "brightline",
+    category: "electrical-repairs",
+    title: "Electrical fault finding and repairs",
+    summary: "Breakers that keep tripping, dead sockets, flickering lights or burning smells, traced and fixed.",
+    description:
+      "We trace the fault with proper test equipment instead of guessing, explain what we found, and quote the repair before starting.\n\nThe visit fee covers the first hour of diagnosis and is deducted from the repair cost if you go ahead. Emergency same-day visits in Lagos Mainland and Island when booked before 12 noon.",
+    priceType: "FROM",
+    price: 15_000,
+    priceUnit: "per visit",
+    duration: "Same day",
+    areas: ["Lagos", "Ogun"],
+  },
+  {
+    key: "inspection",
+    vendor: "brightline",
+    category: "electrical-repairs",
+    title: "Electrical safety inspection and earthing test",
+    summary: "A full check of wiring, breakers and earthing for homes you're buying, renting out or have just renovated.",
+    description:
+      "Visual inspection of the board and accessories, insulation resistance and earth resistance tests, RCD trip tests, and a written report with photos and a list of anything that needs fixing, in order of urgency.\n\nUseful before moving in, before handing over a rental, or after a renovation by someone else.",
+    priceType: "FIXED",
+    price: 40_000,
+    duration: "Half a day",
+    areas: ["Lagos", "Ogun"],
+  },
+  {
+    key: "solar-home",
+    vendor: "sunharvest",
+    category: "solar-inverter",
+    title: "Home solar system installation (3 to 10 kVA)",
+    summary: "Panels, inverter and battery bank sized to what you actually run, installed and commissioned.",
+    description:
+      "We start with a free load assessment: what you want to power, for how many hours, and your roof space. You then get a written quote with two or three options (for example lithium or tubular batteries).\n\nInstallation covers panel mounting and wiring, the inverter, batteries, charge controller where needed, surge protection, and a walkthrough of the monitoring app. One-year workmanship warranty on top of the manufacturers' warranties.",
+    priceType: "QUOTE",
+    duration: "2 to 3 days",
+    areas: ["FCT", "Nasarawa", "Niger", "Kaduna", "Kano"],
+  },
+  {
+    key: "inverter-install",
+    vendor: "sunharvest",
+    category: "solar-inverter",
+    title: "Inverter and battery installation",
+    summary: "Install a new inverter and batteries, or move an existing one, with a proper changeover and surge protection.",
+    description:
+      "For homes adding backup power without solar panels, or moving an inverter to a better spot. Includes separating essential loads (lights, sockets, fridge) from heavy ones (AC, pumping machine) so your batteries last longer.",
+    priceType: "FROM",
+    price: 60_000,
+    duration: "1 day",
+    areas: ["FCT", "Nasarawa", "Niger", "Kaduna", "Kano"],
+  },
+  {
+    key: "solar-maintenance",
+    vendor: "sunharvest",
+    category: "solar-inverter",
+    title: "Solar maintenance and battery health check",
+    summary: "Panel cleaning, connection checks and a battery capacity test, with a short report.",
+    description:
+      "Dusty panels and loose connections can cut output by a third. We clean the panels, tighten and check every connection, update inverter settings, and test battery health so you know how long your backup will really last.",
+    priceType: "FIXED",
+    price: 25_000,
+    priceUnit: "per visit",
+    duration: "Half a day",
+    areas: ["FCT", "Nasarawa", "Kaduna"],
+  },
+  {
+    key: "cctv",
+    vendor: "safewatch",
+    category: "cctv-security",
+    title: "CCTV installation (4 to 8 cameras)",
+    summary: "HD or 4MP cameras, recorder and hard drive, installed and set up for viewing on your phone.",
+    description:
+      "We survey the property, agree camera positions with you, then install the cameras, recorder and cabling neatly (PoE or coaxial), set up motion alerts and remote viewing on your phone.\n\nThe price is for a 4-camera kit with installation; larger systems and estates are quoted after a site visit.",
+    priceType: "FROM",
+    price: 180_000,
+    duration: "1 to 2 days",
+    areas: ["Rivers", "Bayelsa", "Delta", "Akwa Ibom", "Lagos", "FCT"],
+  },
+  {
+    key: "fence-alarm",
+    vendor: "safewatch",
+    category: "cctv-security",
+    title: "Electric fence and alarm installation",
+    summary: "Perimeter electric fencing with energiser, warning signs and an intruder alarm linked to your phone.",
+    description: "Quoted per metre of fence after a site visit. Includes earthing, warning signs, a siren and an alarm panel that can call or text you.",
+    priceType: "QUOTE",
+    duration: "2 to 4 days",
+    areas: ["Rivers", "Bayelsa", "Delta", "Akwa Ibom"],
+  },
+  {
+    key: "office-network",
+    vendor: "safewatch",
+    category: "networking-cabling",
+    title: "Office Wi-Fi and network setup",
+    summary: "Router, switches and access points configured for full coverage, with a separate guest network.",
+    description: "For offices of 5 to 50 staff. We map coverage, install access points, set up the router and firewall, separate staff and guest networks, and leave you a simple diagram and passwords sheet.",
+    priceType: "QUOTE",
+    duration: "1 to 3 days",
+    areas: ["Rivers", "Lagos", "FCT"],
+  },
+  {
+    key: "ac-install",
+    vendor: "coolpoint",
+    category: "air-conditioning",
+    title: "Split air-conditioner installation",
+    summary: "Mounting, piping up to 3 metres, drainage, a dedicated breaker and a pressure test.",
+    description:
+      "Includes mounting the indoor and outdoor units, up to 3 metres of copper piping and insulation, a drain line, a dedicated breaker and a pressure test before gas is released. Extra piping is charged per metre.",
+    priceType: "FIXED",
+    price: 35_000,
+    priceUnit: "per unit",
+    duration: "Half a day",
+    areas: SOUTH_WEST,
+  },
+  {
+    key: "ac-service",
+    vendor: "coolpoint",
+    category: "air-conditioning",
+    title: "AC servicing and gas refill",
+    summary: "Deep cleaning of the coils and filters, gas pressure check and top-up, and drain clearing.",
+    description: "Recommended every 3 to 4 months. Gas top-up is included when the pressure is only slightly low; leaks are found and quoted before refilling.",
+    priceType: "FROM",
+    price: 15_000,
+    priceUnit: "per unit",
+    duration: "1 to 2 hours",
+    areas: SOUTH_WEST,
+  },
+  {
+    key: "generator",
+    vendor: "coolpoint",
+    category: "generator-services",
+    title: "Generator servicing and repairs",
+    summary: "Oil and filter change, plug and carburettor cleaning, and repairs for petrol and diesel generators.",
+    description: "Routine servicing for 2.5 kVA to 60 kVA generators, plus fault repairs (starting problems, low output, overheating). Parts are quoted before fitting.",
+    priceType: "FROM",
+    price: 20_000,
+    priceUnit: "per visit",
+    duration: "Same day",
+    areas: SOUTH_WEST,
+  },
+  {
+    key: "appliance",
+    vendor: "coolpoint",
+    category: "appliance-repair",
+    title: "Fridge, freezer and washing machine repair",
+    summary: "Diagnosis and repair of cooling, compressor, timer and motor faults at your home.",
+    description: "The visit fee covers diagnosis and is deducted from the repair if you go ahead. Common parts are carried on the van, so most repairs are finished on the first visit.",
+    priceType: "FROM",
+    price: 10_000,
+    priceUnit: "per visit",
+    duration: "Same day",
+    areas: ["Oyo", "Osun"],
+  },
+  {
+    key: "tv-repair",
+    vendor: "coolpoint",
+    category: "appliance-repair",
+    title: "TV and sound system repair",
+    summary: "Power, backlight, board and speaker faults on LED TVs, home theatres and soundbars.",
+    description: "Bring the set to our Ibadan workshop or book a home pick-up. You get a diagnosis and price within 48 hours, and a 3-month warranty on the repair.",
+    priceType: "FROM",
+    price: 12_000,
+    duration: "2 to 5 days",
+    areas: ["Oyo"],
+  },
+  {
+    key: "cabling",
+    vendor: "netcore",
+    category: "networking-cabling",
+    title: "Structured cabling and network rack installation",
+    summary: "Cat6 cabling, patch panels, racks and labelled outlets for offices, schools and hospitals.",
+    description: "Every run is tested and labelled, and you receive a floor plan of all points. Installed by the same team that supplies our networking equipment, so one partner handles the whole job.",
+    priceType: "QUOTE",
+    duration: "2 to 5 days",
+    areas: ["FCT", "Lagos", "Kaduna", "Enugu"],
+  },
+  {
+    key: "inverter-ibadan",
+    vendor: "powerplus",
+    category: "solar-inverter",
+    title: "Inverter installation and load assessment",
+    summary: "We size the inverter and batteries to your loads and install them, with surge protection.",
+    description: "Includes a load assessment, mounting, wiring to a changeover, surge protection and setting the charge profile for your batteries. Free if you buy the inverter from our store.",
+    priceType: "FIXED",
+    price: 45_000,
+    duration: "1 day",
+    areas: ["Oyo", "Osun", "Ogun"],
+  },
+  {
+    key: "lighting",
+    vendor: "sparkline",
+    category: "electrical-installation",
+    title: "Lighting and socket installation",
+    summary: "New light points, sockets, ceiling fans and outdoor security lights, priced per point.",
+    description: "For adding points to an existing installation. Includes chasing or surface conduit, cabling from the nearest circuit, the fitting, and making good. Fittings can be bought at our Alaba store.",
+    priceType: "FIXED",
+    price: 7_500,
+    priceUnit: "per point",
+    duration: "Same day",
+    areas: ["Lagos"],
+  },
+];
+
+/**
+ * Demo jobs, written so every stage of the request life cycle appears for the demo
+ * customer (customer@demo.test) and the demo engineer (vendor8@demo.test).
+ */
+export interface SeedServiceJob {
+  service: string;
+  customer: string;
+  status: "REQUESTED" | "QUOTED" | "ACCEPTED" | "COMPLETED" | "DECLINED" | "CANCELLED";
+  daysAgo: number;
+  details: string;
+  quote?: number;
+  quoteNote?: string;
+  closeReason?: string;
+  rating?: number;
+  review?: string;
+  /** Conversation before the quote, in order: [who, text]. The quote message itself is added automatically. */
+  messages?: Array<["customer" | "provider", string]>;
+  /** Conversation after the quote. */
+  afterQuote?: Array<["customer" | "provider", string]>;
+}
+
+export const SERVICE_JOBS: SeedServiceJob[] = [
+  // ---- customer@demo.test (Chioma, Lekki)
+  {
+    service: "rewire",
+    customer: "customer@demo.test",
+    status: "QUOTED",
+    daysAgo: 2,
+    details: "3-bedroom flat built around 2005. Sockets in two rooms are dead and the main breaker trips when the AC and pumping machine run together. I'd like the whole flat rewired and the fuse box replaced.",
+    quote: 420_000,
+    quoteNote: "Labour for full rewiring of the flat, new 12-way distribution board with RCD, and earthing. Materials are extra: about ₦310,000 if bought through us, or supply your own. 5 working days.",
+    messages: [
+      ["provider", "Good afternoon. Could you send a photo of the current fuse box and tell me if the flat is occupied? Occupied flats take a day longer."],
+      ["customer", "Yes, we live there. The board is an old 6-way fuse box by the kitchen door. Can you work on a Saturday?"],
+      ["provider", "Thanks. Saturdays are fine. Sending the quote now; it assumes we start on a Monday and finish on Saturday."],
+    ],
+    afterQuote: [["customer", "Thank you. Does the warranty cover the new board as well?"]],
+  },
+  {
+    service: "ac-install",
+    customer: "customer@demo.test",
+    status: "COMPLETED",
+    daysAgo: 24,
+    details: "Install two 1.5 HP split units (already bought) in the bedrooms. Outdoor units can go on the balcony.",
+    quote: 70_000,
+    quoteNote: "Two units at ₦35,000 each, piping within 3 metres. Tuesday morning works for us.",
+    rating: 5,
+    review: "Came on time, neat piping and they cleaned up afterwards. Both units cool well. Will use them for servicing.",
+  },
+  {
+    service: "fault-finding",
+    customer: "customer@demo.test",
+    status: "COMPLETED",
+    daysAgo: 12,
+    details: "Kitchen sockets stopped working after a storm. Breaker won't stay on.",
+    quote: 28_000,
+    quoteNote: "Visit plus repair: a burnt socket behind the fridge was shorting the ring. Replace socket and the damaged cable section.",
+  },
+  {
+    service: "lighting",
+    customer: "customer@demo.test",
+    status: "REQUESTED",
+    daysAgo: 0,
+    details: "Add 4 outdoor security lights around the compound and 2 sockets on the balcony.",
+  },
+  // ---- vendor8@demo.test (Brightline): jobs at every stage
+  {
+    service: "db-changeover",
+    customer: "tunde@demo.test",
+    status: "REQUESTED",
+    daysAgo: 0,
+    details: "Need an automatic changeover between NEPA and my 7.5 kVA generator, and the old fuse box replaced. Bungalow in Yaba.",
+  },
+  {
+    service: "inspection",
+    customer: "tunde@demo.test",
+    status: "ACCEPTED",
+    daysAgo: 3,
+    details: "Buying a duplex in Gbagada and want an independent inspection of the wiring before I pay.",
+    quote: 40_000,
+    quoteNote: "Full inspection and written report. I can come on Thursday at 10am.",
+    afterQuote: [["customer", "Thursday is fine. The agent will be there to open up."]],
+  },
+  {
+    service: "fault-finding",
+    customer: "tunde@demo.test",
+    status: "COMPLETED",
+    daysAgo: 30,
+    details: "Lights flicker when the pumping machine starts.",
+    quote: 15_000,
+    quoteNote: "Loose neutral at the meter. Tightened and tested, no parts needed.",
+    rating: 4,
+    review: "Found the problem quickly. Arrived an hour late but called ahead.",
+  },
+  {
+    service: "rewire",
+    customer: "tunde@demo.test",
+    status: "COMPLETED",
+    daysAgo: 45,
+    details: "Rewire a 2-bedroom flat I'm renovating in Surulere.",
+    quote: 290_000,
+    quoteNote: "Labour for 2-bedroom rewiring including new board. 4 days.",
+    rating: 5,
+    review: "Very tidy work, every circuit labelled. They showed me the test results at the end.",
+  },
+  {
+    service: "db-changeover",
+    customer: "customer@demo.test",
+    status: "DECLINED",
+    daysAgo: 20,
+    details: "Changeover for a 3.5 kVA inverter and generator.",
+    closeReason: "Fully booked for the next two weeks. Please request again later in the month.",
+  },
+  // ---- other providers
+  { service: "solar-home", customer: "ibrahim@demo.test", status: "QUOTED", daysAgo: 4, details: "5 kVA system for a 4-bedroom duplex in Garki. Want to run lights, fridge, TV and one AC during the day.", quote: 3_850_000, quoteNote: "5 kVA hybrid inverter, 8 × 550W panels, 10 kWh lithium battery, mounting and installation. 3 days." },
+  { service: "solar-maintenance", customer: "ibrahim@demo.test", status: "COMPLETED", daysAgo: 35, details: "Annual check of a 3.5 kVA system installed 2 years ago.", quote: 25_000, quoteNote: "Standard visit.", rating: 5, review: "Panels were very dirty; output went up noticeably after cleaning. Clear explanation of the battery test." },
+  { service: "inverter-install", customer: "aisha@demo.test", status: "COMPLETED", daysAgo: 18, details: "Install a 2.5 kVA inverter with two batteries in Kano.", quote: 65_000, quoteNote: "Installation with changeover and separate essential-load circuit.", rating: 4, review: "Good job and fair price. They travelled from Abuja so we planned a week ahead." },
+  { service: "cctv", customer: "ibrahim@demo.test", status: "COMPLETED", daysAgo: 26, details: "6 cameras around a duplex in Garki with phone viewing.", quote: 265_000, quoteNote: "6 × 4MP cameras, 8-channel recorder, 2TB drive, cabling and setup.", rating: 5, review: "Clean cable runs and the phone app works perfectly. Showed my wife how to use it too." },
+  { service: "office-network", customer: "tunde@demo.test", status: "ACCEPTED", daysAgo: 5, details: "Small office of 12 people in Yaba. Wi-Fi drops in the back rooms.", quote: 210_000, quoteNote: "Two ceiling access points, an 8-port PoE switch and configuration. Equipment included." },
+  { service: "ac-service", customer: "funke@demo.test", status: "COMPLETED", daysAgo: 9, details: "Service 3 split units in Bodija. One is dripping water inside.", quote: 45_000, quoteNote: "3 units at ₦15,000. The dripping one has a blocked drain.", rating: 5, review: "Fixed the leak and all three units are much colder now." },
+  { service: "generator", customer: "funke@demo.test", status: "COMPLETED", daysAgo: 40, details: "7.5 kVA petrol generator won't start.", quote: 32_000, quoteNote: "New plug, carburettor cleaning and oil change.", rating: 4, review: "Working since then. Took two visits because a part wasn't in stock." },
+  { service: "appliance", customer: "funke@demo.test", status: "CANCELLED", daysAgo: 6, details: "Fridge not cooling, compressor runs.", quote: 18_000, quoteNote: "Likely gas leak; diagnosis plus refill.", closeReason: "Fixed under the manufacturer's warranty instead." },
+  { service: "tv-repair", customer: "funke@demo.test", status: "REQUESTED", daysAgo: 1, details: "55-inch LED TV has sound but no picture." },
+  { service: "inverter-ibadan", customer: "funke@demo.test", status: "COMPLETED", daysAgo: 50, details: "Install a 3.5 kVA inverter bought from your store.", quote: 45_000, quoteNote: "Installation, load assessment and surge protection. Done the day after delivery.", rating: 5, review: "Installed the day after delivery and explained how to read the battery level. Very professional." },
+  { service: "cabling", customer: "emeka@demo.test", status: "QUOTED", daysAgo: 3, details: "Cat6 cabling for a 20-seat computer lab at a school in Nsukka.", quote: 640_000, quoteNote: "24 points, 1 rack, patch panel and switch, labelled and tested. Travel included." },
+  { service: "lighting", customer: "tunde@demo.test", status: "COMPLETED", daysAgo: 15, details: "Add 6 ceiling light points in a shop.", quote: 45_000, quoteNote: "6 points at ₦7,500.", rating: 4, review: "Good work, though I had to buy two more fittings than expected." },
+];

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { nairaAmount, nigerianPhone, nigerianState, optionalText, requiredText } from "./common";
+import { emptyToUndefined, intInRange, nairaAmount, nigerianPhone, nigerianState, optionalText, requiredText } from "./common";
 
 const bankFields = {
   bankCode: requiredText("Bank"),
@@ -30,6 +30,9 @@ export const storeSettingsSchema = z.object({
   address: requiredText("Business address", 5, 200),
   city: requiredText("City", 2, 80),
   state: nigerianState,
+  // Shown on the profile of stores that offer services.
+  yearsExperience: z.preprocess(emptyToUndefined, intInRange("Years of experience", 0, 60).optional()),
+  qualifications: optionalText(300),
 });
 export type StoreSettingsInput = z.infer<typeof storeSettingsSchema>;
 

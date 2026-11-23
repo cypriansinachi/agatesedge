@@ -1,4 +1,4 @@
-import { AlertTriangle, Banknote, PackageCheck, ShoppingBag, Star, TrendingUp, Wallet } from "lucide-react";
+import { AlertTriangle, Banknote, ClipboardList, PackageCheck, ShoppingBag, Star, TrendingUp, Wallet } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { RevenueChart, TopBarChart } from "@/components/charts/revenue-chart";
@@ -12,6 +12,7 @@ import { formatNaira, formatNairaCompact } from "@/lib/money";
 import { requireVendor } from "@/lib/rbac";
 import { getVendorDashboard } from "@/server/services/analytics.service";
 import { getVendorBalances } from "@/server/services/ledger.service";
+import { countNewServiceRequests } from "@/server/services/service-request.service";
 
 export default function VendorDashboardPage() {
   return (
@@ -23,7 +24,11 @@ export default function VendorDashboardPage() {
 
 async function VendorDashboard() {
   const { vendor, user } = await requireVendor();
-  const [dash, balances] = await Promise.all([getVendorDashboard(vendor.id), getVendorBalances(vendor.id)]);
+  const [dash, balances, newRequests] = await Promise.all([
+    getVendorDashboard(vendor.id),
+    getVendorBalances(vendor.id),
+    countNewServiceRequests(vendor.id),
+  ]);
   const { kpis } = dash;
 
   return (
@@ -50,6 +55,18 @@ async function VendorDashboard() {
           <AlertDescription>
             <Link href="/vendor/orders?status=PROCESSING" className="text-primary underline-offset-4 hover:underline">
               Open the order queue
+            </Link>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {newRequests > 0 && (
+        <Alert>
+          <ClipboardList />
+          <AlertTitle>{pluralize(newRequests, "new service request")} waiting for a quote</AlertTitle>
+          <AlertDescription>
+            <Link href="/vendor/service-requests?status=REQUESTED" className="text-primary underline-offset-4 hover:underline">
+              Reply to customers
             </Link>
           </AlertDescription>
         </Alert>

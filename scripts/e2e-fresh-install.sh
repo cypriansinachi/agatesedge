@@ -10,7 +10,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 DB_NAME="agatesedge_fresh_e2e"
-PORT=3001
+PORT="${FRESH_PORT:-3001}" # override when 3001 is busy
 export DATABASE_URL="postgresql://voltmart:voltmart@localhost:5433/${DB_NAME}?schema=public"
 export DATABASE_URL_UNPOOLED="$DATABASE_URL"
 export FRESH_ADMIN_EMAIL="owner@agatesedge.test"

@@ -14,6 +14,7 @@ const NAV: NavSection[] = [
     items: [
       { href: "/admin/vendors", label: "Vendors", icon: "vendors" },
       { href: "/admin/products", label: "Products", icon: "products" },
+      { href: "/admin/services", label: "Services", icon: "services" },
       { href: "/admin/categories", label: "Categories", icon: "categories" },
       { href: "/admin/brands", label: "Brands", icon: "brands" },
       { href: "/admin/reviews", label: "Reviews", icon: "reviews" },

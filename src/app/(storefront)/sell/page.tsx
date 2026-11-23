@@ -31,6 +31,10 @@ export default function SellPage() {
             Reach buyers of electrical, networking and electronic products across Nigeria. You list and ship your stock; we take
             the payment and pay you once the buyer has received their order.
           </p>
+          <p className="text-muted-foreground max-w-lg">
+            Electricians, installers and technicians use the same store to offer services: customers near you send job requests, you
+            reply with a quote, and they pay you directly when the work is done.
+          </p>
         </div>
         <ol className="space-y-5">
           {[
@@ -39,8 +43,8 @@ export default function SellPage() {
               body: "Tell us about your business and add the bank account you want to be paid into. An administrator reviews every application.",
             },
             {
-              title: "List your products",
-              body: "Add photos, prices, stock levels and specifications. You get alerts when stock runs low.",
+              title: "List products or services",
+              body: "Add products with photos, prices and stock levels, or the installation and repair work you offer and the states you cover.",
             },
             {
               title: "Ship orders and get paid",
